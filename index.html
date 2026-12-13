@@ -848,7 +848,8 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
   // Main cameras only, all mechanical shutter. eq = 35 mm-equivalent focal length.
   const PRESETS = [
   // fmax/fmin = widest/narrowest f-number; smax = fastest mechanical shutter (1/x s); isoMax = highest photo ISO.
-  // wide: mechanical-shutter cap at apertures wider than `below` (P1 rates 1/2000 s only at f/5.6 or narrower).
+  // wide (optional): mechanical-shutter cap `smax` at apertures wider than f/`below`. No preset uses it now:
+  // the P1 offers 1/2000 s at every aperture.
     { id: "m3e", name: "DJI Mavic 3 Enterprise",  sw: 17.3, sh: 13.0, mp: 20, fl: 12.29, eq: 24, fmax: 2.8, fmin: 11, smax: 2000, isoMax: 6400,  mi: 0.7, payload: "Mavic 3E wide camera", mechToggle: true, elevOpt: true },
     // Mavic 3M: RGB main camera plus four 5 MP multispectral cameras (G, R, RE, NIR) that fire together.
     // MS: 1/2.8" 2592 × 1944, 61.2° × 48.1° FOV (4.34 mm), f/2.0 fixed, electronic shutter 1/30–1/12800 s with auto
@@ -858,7 +859,6 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
       ms: { sw: 5.12, sh: 3.84, px: 2592, pxh: 1944, fl: 4.34, N: 2.0, smax: 12800, smin: 30, mi: 2, bands: "Green, Red, Red Edge, NIR" } },
     { id: "m4e", name: "DJI Matrice 4E (wide)",   sw: 17.3, sh: 13.0, mp: 20, fl: 12.29, eq: 24, fmax: 2.8, fmin: 11, smax: 2000, isoMax: 25600, mi: 0.5, payload: "Matrice 4E wide camera", mechToggle: true, elevOpt: true },
     { id: "p1",  name: "DJI Zenmuse P1",          sw: 35.9, sh: 24.0, mp: 45, fl: 35,    eq: 35, smax: 2000, isoMax: 25600, mi: 0.7, payload: "Zenmuse P1", p1: true,
-      wide: { below: 5.6, smax: 1600 },
       lenses: [
         { mm: 24, name: "DJI DL 24mm F2.8 LS ASPH", fmax: 2.8, fmin: 16 },
         { mm: 35, name: "DJI DL 35mm F2.8 LS ASPH", fmax: 2.8, fmin: 16 },
