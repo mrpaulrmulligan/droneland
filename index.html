@@ -1701,10 +1701,12 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
   }
 
   // Recommended settings for the current altitude and light.
-  // Preferred: the fastest shutter that exposes correctly at f/5.6 or narrower and ISO 400 or below,
-  // with motion blur at 80% of the limit or less (gust headroom); lowest ISO that exposes it.
-  // The drone is slowed if blur needs it. Only when even the slowest speed can't work within those limits
-  // does it relax to wider apertures / ISO up to the max-ISO setting.
+  // The shutter is kept at the camera's fastest and only comes down once the light can't support it.
+  // Preferred: the fastest shutter that exposes correctly at ISO 400 or below. f/5.6 or narrower is tried first,
+  // and the aperture is opened (narrowest that still holds the shutter) only when that is what keeps the shutter fast.
+  // Motion blur is held at 80% of the limit or less (gust headroom); the drone is slowed if blur needs it.
+  // Only when even the slowest speed can't work within those limits does it relax ISO up to the max-ISO setting,
+  // still taking the fastest shutter that exposes at each aperture.
   const PREF_APERTURE = 5.6, PREF_ISO = 400;
   // Reference site sizes (metres): broad averages, not standards for any particular venue
   const SITES = {
@@ -1730,7 +1732,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     const prefAp = Math.min(PREF_APERTURE, apList[apList.length - 1]);     // e.g. Mini 3 is fixed at f/1.7
     const vMinRec = REC_MIN_SPD;
     const preferred = [];
-    apList.filter(N => N >= prefAp - 0.05).forEach(N => {
+    apList.forEach(N => {
       const exp = shuttersAt(N).filter(s => isoFor(N, s, L) <= prefIso * 1.12 && isoFor(N, s, L) >= isoList[0] / 1.12);
       if (!exp.length) return;
       const ss = exp[exp.length - 1];                                          // fastest shutter the light allows
@@ -1739,8 +1741,17 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
       preferred.push({ N, ss, v, iso, sh: sharpness(N, { ...cam, blurPx: v / ss / gsd }) });
     });
     if (preferred.length) {
-      // Fastest shutter wins; then higher speed; then lower ISO; then sharper
-      const pick = preferred.reduce((a, b) => b.ss > a.ss || (b.ss === a.ss && (b.v > a.v + 1e-6 || (Math.abs(b.v - a.v) < 1e-6 && (b.iso < a.iso || (b.iso === a.iso && b.sh.total < a.sh.total))))) ? b : a);
+      // Fastest shutter wins; then higher speed; then f/5.6 or narrower over wider; wider ones: narrowest;
+      // otherwise lower ISO, then sharper
+      const wide = c => c.N < prefAp - 0.05;
+      const pick = preferred.reduce((a, b) => {
+        if (b.ss !== a.ss) return b.ss > a.ss ? b : a;
+        if (Math.abs(b.v - a.v) > 1e-6) return b.v > a.v ? b : a;
+        if (wide(a) !== wide(b)) return wide(b) ? a : b;
+        if (wide(a)) return b.N > a.N ? b : a;
+        if (b.iso !== a.iso) return b.iso < a.iso ? b : a;
+        return b.sh.total < a.sh.total ? b : a;
+      });
       // Only relax aperture/ISO when keeping them would need a speed below the slider's minimum
       if (pick.v >= vMinRec - 1e-6) return applyRec(pick, false);
     }
@@ -1749,11 +1760,9 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
       const list = shuttersAt(N);
       const okExp = list.filter(s => isoFor(N, s, L) <= cap * 1.12);        // shutters exposable at or below max ISO
       if (!okExp.length) return;
-      let ss = list.find(s => v0 / s / gsd <= target), v = v0;
-      if (!ss || !okExp.includes(ss)) {                                       // blur or light forces a slower shutter
-        ss = okExp[okExp.length - 1];
-        v = Math.min(v0, target * gsd * ss);
-      }
+      // Fastest shutter this aperture can expose within the ISO limit; the drone slows only if blur still needs it
+      let ss = okExp[okExp.length - 1];
+      const v = Math.min(v0, target * gsd * ss);
       // In bright light, speed the shutter up rather than go below ISO 100
       while (isoFor(N, ss, L) < isoList[0] / 1.12 && list.indexOf(ss) < list.length - 1) ss = list[list.indexOf(ss) + 1];
       const iso = Math.max(isoList[0], isoCeil(isoFor(N, ss, L)));
@@ -1764,14 +1773,19 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
       state.recWhy = [$("rectext").innerHTML];
       return;
     }
-    const keep = combos.filter(c => c.v >= v0 - 1e-6);
+    // Fastest shutter first (among properly exposed combos where there are any), then the best trade-off below
+    const exposed = combos.filter(c => isoFor(c.N, c.ss, L) >= isoList[0] / 1.12);
+    const base = exposed.length ? exposed : combos;
+    const topSs = Math.max(...base.map(c => c.ss));
+    const pool = base.filter(c => c.ss === topSs);
+    const keep = pool.filter(c => c.v >= v0 - 1e-6);
     // Noise cost: 3 score points per stop of ISO above 100, so a small sharpness gain doesn't buy a lot of ISO
     // (uses unclamped blur, 40 points per px, so it still ranks options when every score is 0%)
     const worth = c => -c.sh.total * 40 - 3 * Math.log2(c.iso / 100);
     const better = (a, b) => keep.length
       ? (worth(b) > worth(a) + 1e-9 || (Math.abs(worth(b) - worth(a)) < 1e-9 && b.iso < a.iso) ? b : a)
       : (b.v > a.v + 1e-6 || (Math.abs(b.v - a.v) < 1e-6 && b.sh.total < a.sh.total) ? b : a);
-    applyRec((keep.length ? keep : combos).reduce(better), true);
+    applyRec((keep.length ? keep : pool).reduce(better), true);
   }
   function applyRec(pick, relaxed) {
     const { cam, bl, alt } = last;
