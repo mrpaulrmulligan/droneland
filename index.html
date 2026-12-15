@@ -15,9 +15,10 @@
   --line: #d3dae0;
   --accent: #d9730d;          /* aviation amber */
   --accent-soft: #fbead8; --on-accent: #17212b;
+  --accent-text: #9c4f00; --brand-text: #bf6308;   /* orange that reads as text in sun */
   --field: #f6f8f9;
-  --good: #1f8a4c;  --good-bg: #e2f3e9;
-  --warn: #b26a00;  --warn-bg: #fdf0d9;
+  --good: #17703d;  --good-bg: #e2f3e9;
+  --warn: #8a5200;  --warn-bg: #fdf0d9;
   --bad:  #c0362c;  --bad-bg:  #fbe3e0;
   --fp-a: rgba(217,115,13,.22);
   --fp-b: rgba(40,110,170,.20);
@@ -26,19 +27,19 @@
   --s2: #e0761a; --s2-fg: #1f1003;
   --s3: #f0c419; --s3-fg: #2a2100;
   --s4: #8cc152; --s4-fg: #13240a;
-  --s5: #1f9a55; --s5-fg: #ffffff;
+  --s5: #157f43; --s5-fg: #ffffff;
   --f-display: "Barlow Semi Condensed", "Arial Narrow", system-ui, sans-serif;
   --f-body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #11171d; --panel: #18212a; --ink: #e6ebef; --muted: #93a1ae; --line: #2a3642;
-  --accent: #f39a3d; --accent-soft: #3a2a18; --field: #121a21;
+  --accent: #f39a3d; --accent-text: #f39a3d; --brand-text: #f39a3d; --accent-soft: #3a2a18; --field: #121a21;
   --good: #4cc483; --good-bg: #173326; --warn: #f0b350; --warn-bg: #3a2c12; --bad: #f2776c; --bad-bg: #3d1d1a;
   --fp-a: rgba(243,154,61,.25); --fp-b: rgba(90,160,220,.25); color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #11171d; --panel: #18212a; --ink: #e6ebef; --muted: #93a1ae; --line: #2a3642;
-  --accent: #f39a3d; --accent-soft: #3a2a18; --field: #121a21;
+  --accent: #f39a3d; --accent-text: #f39a3d; --brand-text: #f39a3d; --accent-soft: #3a2a18; --field: #121a21;
   --good: #4cc483; --good-bg: #173326; --warn: #f0b350; --warn-bg: #3a2c12; --bad: #f2776c; --bad-bg: #3d1d1a;
   --fp-a: rgba(243,154,61,.25); --fp-b: rgba(90,160,220,.25); color-scheme: dark }
 
@@ -47,7 +48,7 @@ body { background: var(--bg); color: var(--ink); font-family: var(--f-body); fon
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin-bottom: 22px; }
 h1 { font-family: var(--f-display); font-weight: 700; font-size: 30px; letter-spacing: .01em; margin: 0; text-wrap: balance; }
-h1 span { color: var(--accent); }
+h1 span { color: var(--brand-text); }
 .sub { color: var(--muted); margin: 4px 0 0; max-width: 60ch; }
 .setwrap { position: relative; }
 .setbtn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); cursor: pointer; }
@@ -68,16 +69,16 @@ h1 span { color: var(--accent); }
 
 /* Side by side down to 700px (tablets, small laptops); results reflow by their own width below */
 .grid { display: grid; grid-template-columns: minmax(270px, 340px) minmax(0, 1fr); gap: 16px; align-items: start; }
-@media (max-width: 700px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px), (pointer: coarse) and (max-height: 500px) { .grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 1000px) { .panel { padding: 14px; } .col { gap: 12px; } }
-@media (max-width: 700px) { .wrap { padding-block: 18px 36px; } h1 { font-size: 24px; } header { margin-bottom: 14px; flex-wrap: nowrap; align-items: start; } }
+@media (max-width: 700px), (pointer: coarse) and (max-height: 500px) { .wrap { padding-block: 18px 36px; } h1 { font-size: 24px; } header { margin-bottom: 14px; flex-wrap: nowrap; align-items: start; } }
 .out { container-type: inline-size; container-name: out; }
 
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px; min-width: 0; }
 .col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 h2 { font: 700 16px var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); display: flex; justify-content: flex-start; align-items: center; gap: 8px; }
 .colbtn { display: none; }
-@media (max-width: 700px) {
+@media (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
 .colbtn { flex: none; width: 30px; height: 30px; margin: -6px -6px -6px 0; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; }
 .colbtn:hover { color: var(--accent); background: var(--accent-soft); }
 .colbtn svg { transition: transform .15s ease; }
@@ -111,7 +112,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .camsum span { font-size: 12px; color: var(--muted); }
 
 .assume { font-size: 13px; color: var(--muted); margin: 0; }
-.assume button { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+.assume button { font: inherit; color: var(--accent-text); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
 
 /* Motion-blur safeguard */
 .guard { border: 1.5px solid; border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
@@ -140,7 +141,7 @@ svg.donut text { font: 500 22px var(--f-mono); fill: var(--ink); }
 .expo span.fhint { line-height: 1.4; }
 .pilot { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 24px; }
 
-.pilot h3 { font: 600 14px var(--f-display); letter-spacing: .04em; margin: 4px 0 2px; color: var(--accent); }
+.pilot h3 { font: 600 14px var(--f-display); letter-spacing: .04em; margin: 4px 0 2px; color: var(--accent-text); }
 .pilot td:nth-child(2) { color: var(--ink); }
 .pilot > div { min-width: 0; }
 .wrap[data-mode="quick"] .pilot .note { display: none; }
@@ -272,6 +273,10 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); heigh
 .lv-btns button { flex: 1; min-height: 46px; border-radius: 8px; font: 600 16px var(--f-body); border: 1px solid #2a3642; background: #18212a; color: #e6ebef; }
 .lv-btns .lv-use { background: #f39a3d; border-color: #f39a3d; color: #111; }
 .lv-btns .lv-use:disabled { opacity: .4; }
+.lv.err .lv-top, .lv.err .lv-aim, .lv.err video { display: none; }
+.lv.err .lv-panel { margin-block: auto; }
+.lv.err .lv-ev { font: 600 24px var(--f-body); }
+.lv.err .lv-det { font-size: 16px; line-height: 1.5; color: #e6ebef; margin-top: 10px; }
 .lv-note { font: 12px var(--f-body); color: #93a1ae; margin-top: 10px; }
 .lmios { display: none; text-decoration: none; }
 .ios .lmbtn, .live .lmbtn { display: none; }
@@ -414,7 +419,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
 .fs-need { display: none; }
 #fs.unready .fs-x, #fs.unready .fs-txt, #fs.unready > svg { display: none !important; }
 /* ---- Phones (kept last so these override the base rules above) */
-@media (max-width: 700px) {
+@media (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
   .wrap { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
   .in input, .in select { font-size: 16px; padding-block: 10px; }          /* 16px stops iOS zooming on focus */
   .numv input { font-size: 18px; min-height: 32px; }
@@ -442,7 +447,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
   .fs-go { display: grid; place-items: center; flex: none; min-width: 64px; height: 40px; padding: 0 8px; border-radius: 8px; font: 700 15px var(--f-display); letter-spacing: .05em; text-transform: uppercase; }
   .fs-go.good { background: var(--s5); color: var(--s5-fg); } .fs-go.warn { background: var(--s3); color: var(--s3-fg); } .fs-go.bad { background: var(--s1); color: var(--s1-fg); }
   .fs-go.wait { background: var(--accent-soft); color: var(--ink); border: 1.5px dashed var(--accent); }
-  #fs.unready .fs-need { display: block; flex: 1; min-width: 0; font: 600 15px var(--f-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #fs.unready .fs-need { display: block; flex: 1; min-width: 0; font: 600 15px var(--f-body); line-height: 1.3; text-wrap: balance; }
   .sess .copybtn { min-height: 40px; padding-inline: 14px; font-size: 14px; }
   .vrec li { font-size: 17px; }
   .floatsharp > svg { display: none; }
@@ -471,6 +476,20 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
   .fs-v b { font-size: 17px; } .fs-l { font-size: 11px; padding: 1px 5px; }
 }
 @media (pointer: coarse) { input[type="range"] { height: 36px; } }
+@media (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
+  .vrec li { flex-wrap: wrap; }
+  .vrec li span { min-width: 4.8em; }
+  .vrec li s, .vrec li b { white-space: nowrap; }
+  .fs-k, .fs-l, .fs-x b small { font-size: 12px; }
+  .setbtn { width: 44px; height: 44px; }
+  .tabs button, .units button, .mis-pick button, .site-pick button, .g-aspect button, .copybtn, .sess .copybtn, .recbtn, .in select, .in input, .numv input { min-height: 44px; }
+  .copybtn { min-width: 44px; }
+  .step { width: 44px; height: 44px; }
+  input[type="range"] { height: 44px; }
+  .colbtn { width: 44px; height: 44px; margin: -12px -10px -12px 0; }
+  .panel > h2, .panel.collapsed > h2 { box-sizing: border-box; min-height: 44px; }
+  .assume button { display: inline-block; padding-block: 12px; margin-block: -12px; }
+}
 </style>
 
 <div class="wrap" id="wrap" data-mode="quick">
@@ -1178,7 +1197,8 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
   }
 
   // ---- What still needs entering. [button text, short name, field]
-  const meterOnly = () => matchMedia("(max-width: 700px)").matches;   // phones: light from the camera meter only
+  const PHONE = "(max-width: 700px), (pointer: coarse) and (max-height: 500px)";   // same test as the phone styles
+  const meterOnly = () => matchMedia(PHONE).matches;   // phones: light from the camera meter only
   const NEED = {
     light: ["Measure the light", "light", () => [...document.querySelectorAll(".lmeter .lmbtn")].find(b => b.offsetParent) || $("lread")],
     mission: ["Choose the mission", "mission", () => document.querySelector(".mis-pick button")],
@@ -2089,7 +2109,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
       msg.textContent = (x
         ? `This photo's camera settings have been removed (${x.tags} other metadata field${x.tags === 1 ? "" : "s"} found).`
         : "This photo has no camera metadata.")
-        + " Your phone's browser removed the exposure settings from the camera photo, so light can't be measured this way on this device (iPhone browsers currently do this to every in-browser photo). Set the light with the slider instead. The photo has been discarded.";
+        + " Your phone's browser removed the exposure settings from the camera photo, so light can't be measured this way on this device (iPhone browsers currently do this to every in-browser photo). " + (meterOnly() ? "Open the hosted Droneland app and use Measure light." : "Set the light with the slider instead.") + " The photo has been discarded.";
       return;
     }
     applyEv(ev, how);
@@ -2221,7 +2241,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     const say = (big, small) => { q(".lv-ev").textContent = big; q(".lv-det").textContent = small; };
     // Tilt state drives the gauge, the Measure button and the hands-free reading
     function renderTilt() {
-      if (lv !== me) return;
+      if (lv !== me || me.failed) return;
       const a = me.ang, known = me.gotOri && isFinite(a);
       const state = me.noSensor ? "none" : !known ? "wait" : a >= TILT_AUTO ? "good" : a >= TILT_MIN ? "ok" : "bad";
       el.dataset.tilt = state;
@@ -2266,7 +2286,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
       btn.textContent = "Try again"; renderTilt();
       const keys = lvRead(me.track).keys.join(", ") || "nothing";
       say("No exposure data",
-        r.fail === "no-ic" ? `This browser can't take an in-camera shot${IOS ? ` (needs iOS 18.4 or later${iosVer ? "; this is iOS " + iosVer : ""})` : ""}. Set the light with the slider instead.`
+        r.fail === "no-ic" ? `This browser can't take an in-camera shot${IOS ? ` (needs iOS 18.4 or later${iosVer ? "; this is iOS " + iosVer : ""})` : ""}. ${meterOnly() ? (IOS ? "Update iOS in Settings, then measure again." : "Try the camera photo option.") : "Set the light with the slider instead."}`
         : r.fail === "shot" ? `The camera couldn't take the shot (${r.err}). Hold steady and try again.`
         : `The shot came back without exposure settings (${r.tags} other metadata field${r.tags === 1 ? "" : "s"}). Camera reported: ${keys}.`);
       if (!IOS && r.fail !== "shot" && !q(".lv-photo")) {   // other phones: fall back to a normal camera photo
@@ -2298,10 +2318,13 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
       }, 200);
     } catch (e) {
       if (lv !== me) return;
+      me.failed = true; el.classList.add("err");
       say("Camera unavailable", e && e.name === "NotAllowedError"
-        ? IOS ? "Camera access was blocked. In Safari tap aA › Website Settings › Camera › Allow, then try again."
-              : "Camera access was blocked. Allow the camera for this site in your browser settings, then try again."
-        : "The camera couldn't be opened here (" + ((e && e.name) || "error") + ").");
+        ? IOS ? "Camera access is blocked. Open Settings › Apps › Safari › Camera and choose Ask or Allow, then come back and tap Try again. Still stuck? Reload this page; your details are kept."
+              : "Camera access is blocked. Allow the camera for this site in your browser settings, then tap Try again."
+        : "The camera couldn't start (" + ((e && e.name) || "error") + "). Close other apps using the camera, then tap Try again.");
+      btn.textContent = "Try again"; btn.disabled = false;
+      btn.onclick = () => { lvClose(); startMeter(); };   // still inside a tap, as iOS requires
     }
   }
   // One entry point for the Light card's camera button
@@ -2469,7 +2492,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     const set = c => { sec.classList.toggle("collapsed", c); b.setAttribute("aria-expanded", !c); b.setAttribute("aria-label", `${c ? "Expand" : "Collapse"} ${name}`); };
     set(sid && sid in colSaved ? !!colSaved[sid] : !OPEN.includes(sid));
     h.addEventListener("click", e => {
-      if (!matchMedia("(max-width: 700px)").matches) return;                         // phones only
+      if (!matchMedia(PHONE).matches) return;                         // phones only
       if (e.target.closest("button") && e.target.closest("button") !== b) return;   // e.g. Copy
       set(!sec.classList.contains("collapsed"));
       if (sid) { colSaved[sid] = sec.classList.contains("collapsed"); try { localStorage.setItem(COL_KEY, JSON.stringify(colSaved)); } catch (err) {} }
@@ -2595,7 +2618,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
 
   // ---- Floating readout: on phones it shows the verdict whenever the Flight check card is off screen;
   // on wider screens it is the sharpness badge, shown once the sharpness donut scrolls away
-  const phoneQ = matchMedia("(max-width: 700px)");
+  const phoneQ = matchMedia(PHONE);
   if ("IntersectionObserver" in window) {
     const seen = new Map();
     const upd = () => {
