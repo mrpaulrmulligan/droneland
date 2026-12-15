@@ -690,11 +690,6 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
             <div class="scale" id="bl-scale"></div>
           </div>
           <div class="full slider adv">
-            <label class="sl-head" for="relief"><span class="lt">Height variation<button type="button" class="info" data-info="relief" aria-expanded="false" aria-label="About height variation">i</button></span> <span class="numv"><input type="number" id="relief" inputmode="decimal" step="any"><span class="nu" id="relief-u"></span></span></label>
-            <input type="range" id="relief-r" aria-label="Height variation slider">
-            <div class="scale" id="relief-scale"></div>
-          </div>
-          <div class="full slider adv">
             <label class="sl-head" for="area"><span class="lt">Survey area<button type="button" class="info" data-info="area" aria-expanded="false" aria-label="About survey area">i</button></span> <span class="numv"><input type="number" id="area" inputmode="decimal" step="any"><span class="nu" id="area-u"></span></span></label>
             <input type="range" id="area-r" aria-label="Survey area slider">
             <div class="scale" id="area-scale"></div>
@@ -713,7 +708,6 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
             </div>
           </div>
         </div>
-        <p class="hint adv">Height variation is the tallest terrain rise or object above the ground you set altitude from. It sets how much depth of field you need.</p>
       </section>
 
       <p class="assume quick-only" id="assume"></p>
@@ -811,7 +805,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
   </div>
 
   <footer class="adv">
-    Assumes a nadir camera with mechanical shutter (the Mavic 4 Pro and Mini 3 presets are electronic-shutter only and are flagged), focus set on the ground, constant flight speed and square pixels. The sharpness score combines lens sharpness and motion blur. Lens sharpness balances edge softness (easing as you stop down from wide open), diffraction (growing as you stop down, sooner on small pixels) and depth of field over the height variation, so each camera has a best aperture; motion blur comes from flight speed, shutter speed and GSD. Both are estimated as blur size in pixels at the edge of the frame. Lens sharpness is a general model, not a test of your specific lens. Exposure uses typical scene brightness for each light condition (clear midday sun = EV 16, bright sun = EV 15 at ISO 100) and assumes a correctly metered, average ground scene; very dark or bright ground (water, snow, fresh asphalt) needs adjusting. Stopping down lets in less light, so raise ISO rather than slow the shutter. Coverage time excludes takeoff and landing and adds 20% for turns. The altitude warning uses the common 120 m / 400 ft AGL limit; check your local rules and waivers.
+    Assumes a nadir camera with mechanical shutter (the Mavic 4 Pro and Mini 3 presets are electronic-shutter only and are flagged), focus set on the ground, terrain follow holding a constant height above it, constant flight speed and square pixels. The sharpness score combines lens sharpness and motion blur. Lens sharpness balances edge softness (easing as you stop down from wide open), diffraction (growing as you stop down, sooner on small pixels), so each camera has a best aperture; motion blur comes from flight speed, shutter speed and GSD. Both are estimated as blur size in pixels at the edge of the frame. Lens sharpness is a general model, not a test of your specific lens. Exposure uses typical scene brightness for each light condition (clear midday sun = EV 16, bright sun = EV 15 at ISO 100) and assumes a correctly metered, average ground scene; very dark or bright ground (water, snow, fresh asphalt) needs adjusting. Stopping down lets in less light, so raise ISO rather than slow the shutter. Coverage time excludes takeoff and landing and adds 20% for turns. The altitude warning uses the common 120 m / 400 ft AGL limit; check your local rules and waivers.
   </footer>
 </div>
 
@@ -928,7 +922,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
              rules: "<b>Zenmuse P1</b> with the <b>35 or 50 mm</b> lens · <b>50 m AGL or higher</b> to clear trees and power lines · ISO up to <b>1,600</b>." },
     ndvi:  { name: "NDVI scan", lower: "NDVI scan", drones: ["m3m"], isoCap: 2000, altMin: 20, alt: 30, why: "normal NDVI height", cricket: true,
              rules: "<b>Mavic 3 Multispectral</b>, RGB and multispectral together · <b>20 m AGL or higher</b> (lower for turf cricket pitches) · ISO up to <b>2,000</b>." },
-    weed:  { name: "Weed mapping", lower: "weed mapping", drones: ["p1", "phaseone"], lenses: { p1: [50], phaseone: [150] }, preset: "p1", lens: 50, isoCap: 800, alt: 20, altFor: { p1: 20, phaseone: 80 }, relief: 2, finest: true,
+    weed:  { name: "Weed mapping", lower: "weed mapping", drones: ["p1", "phaseone"], lenses: { p1: [50], phaseone: [150] }, preset: "p1", lens: 50, isoCap: 800, alt: 20, altFor: { p1: 20, phaseone: 80 }, finest: true,
              rules: "<b>Zenmuse P1</b> with the <b>50 mm</b> lens, or the <b>Phase One iXM-GS120</b> with the <b>150 mm</b> lens · fly as low as blur and the camera allow for the <b>finest GSD</b> · ISO up to <b>800</b>." },
     other: { name: "Other", rules: "No mission rules: any drone, your own altitude and ISO limits." },
   };
@@ -937,7 +931,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
   const kindOf = p => p.saved && /phase\s*one/i.test(p.name) ? "phaseone" : p.id;
   const altFloor = () => M().altMin && !(M().cricket && $("cricket").checked) ? M().altMin : 0;
   // No defaults for the mission, drone, lens, altitude or speed: every pilot enters them (kept for 2 hours, see Session)
-  const defaults = { fo: 80, so: 70, bl: 0.5, area: 40, ss: 2000, ap: 5.6, relief: 5, orient: "across", smax: 2000, iso: 100, isomax: 6400, isocap: 640, isomin: 100, light: "clear" };
+  const defaults = { fo: 80, so: 70, bl: 0.5, area: 40, ss: 2000, ap: 5.6, orient: "across", smax: 2000, iso: 100, isomax: 6400, isocap: 640, isomin: 100, light: "clear" };
   let apList = [], ssList = [], isoList = [], last = null;
 
   const sel = $("preset"), fmtSel = $("fmt");
@@ -1115,20 +1109,18 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     fo:     { metric: [50, 90, 5],    imperial: [50, 90, 5],    label: v => `${v}%` },
     so:     { metric: [40, 90, 5],    imperial: [40, 90, 5],    label: v => `${v}%` },
     bl:     { metric: [0.2, 2, 0.1],  imperial: [0.2, 2, 0.1],  label: v => `${fmt(v, 1)} px` },
-    relief: { metric: [0, 50, 1],     imperial: [0, 160, 5],    label: v => imp() ? `${v} ft` : `${v} m` },
     area:   { metric: [1, 1000, 1],   imperial: [2, 2500, 1],   label: v => imp() ? `${v} ac` : `${v} ha` },
   };
   // Typed values: the number box is the value the calculator uses; the slider mirrors it.
   // Typed values may fall between slider steps or outside the slider's range, within these sanity limits.
   const REC_MIN_SPD = 1;                                  // m/s: Recommend never suggests slower than this
-  const UNIT = { alt: ["m", "ft"], spd: ["m/s", "mph"], fo: ["%", "%"], so: ["%", "%"], bl: ["px", "px"], relief: ["m", "ft"], area: ["ha", "ac"] };
+  const UNIT = { alt: ["m", "ft"], spd: ["m/s", "mph"], fo: ["%", "%"], so: ["%", "%"], bl: ["px", "px"], area: ["ha", "ac"] };
   const LIMIT = {
     alt:    { metric: [0.5, 1500],  imperial: [1.5, 5000] },
     spd:    { metric: [0.1, 40],    imperial: [0.2, 90] },
     fo:     { metric: [0, 95],      imperial: [0, 95] },
     so:     { metric: [0, 95],      imperial: [0, 95] },
     bl:     { metric: [0.05, 5],    imperial: [0.05, 5] },
-    relief: { metric: [0, 500],     imperial: [0, 1600] },
     area:   { metric: [0.01, 100000], imperial: [0.03, 250000] },
   };
   function setFlightRanges() {
@@ -1153,7 +1145,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     const toImp = u === "imperial";
     const conv0 = (x, k, d) => round(toImp ? x / k : x * k, d);
     const conv = (x, k, d) => isFinite(x) ? conv0(x, k, d) : "";
-    const next = { alt: conv(parseFloat($("alt").value), FT, 0), relief: conv(+$("relief").value, FT, 0), spd: conv(parseFloat($("spd").value), MPH, 1),
+    const next = { alt: conv(parseFloat($("alt").value), FT, 0), spd: conv(parseFloat($("spd").value), MPH, 1),
       area: round(toImp ? +$("area").value * HA_AC : +$("area").value / HA_AC, 0) };
     state.units = u;
     setFlightRanges();
@@ -1187,12 +1179,10 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     const lens = (c.ab || 1.2) * Math.pow(0.75, stops);
     // Diffraction grows with f-number and matters more on small pixels; 0.7 × the Airy FWHM (green light) as effective blur
     const diffraction = 0.7 * 1.03 * 0.00055 * N / c.pitch;
-    const s = c.alt * 1000, d = Math.max(c.alt - c.relief, c.alt * 0.1) * 1000; // focus on ground, tallest feature closer
-    const defocus = (c.f * c.f / (N * (s - c.f))) * ((s - d) / d) / c.pitch;
     // Two sides of the score: lens sharpness (aperture-driven) and motion blur (speed/shutter-driven)
-    const lensBlur = Math.hypot(lens, diffraction, defocus);
+    const lensBlur = Math.hypot(lens, diffraction);
     const total = Math.hypot(lensBlur, motion);
-    return { motion, lens, diffraction, defocus, lensBlur, total, N,
+    return { motion, lens, diffraction, lensBlur, total, N,
       stage: stageOf(toScore(total)), score: toScore(total), lensScore: toScore(lensBlur), motionScore: toScore(motion) };
   }
 
@@ -1342,10 +1332,9 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     readyUI(miss);
     sessSave(okIn && !state.needRec);
     if (!okIn || state.needRec) { last = null; return; }
-    const altIn = +$("alt").value, spdIn = +$("spd").value, areaIn = +$("area").value, reliefIn = +$("relief").value;
+    const altIn = +$("alt").value, spdIn = +$("spd").value, areaIn = +$("area").value;
     const alt = imp() ? altIn * FT : altIn;
     const v = imp() ? spdIn * MPH : spdIn;
-    const relief = imp() ? reliefIn * FT : reliefIn;
     const areaM2 = (imp() ? areaIn / HA_AC : areaIn) * 10000;
     const fo = +$("fo").value / 100, so = +$("so").value / 100, bl = +$("bl").value;
     const longAcross = $("orient").value === "across";
@@ -1414,14 +1403,11 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
         <p>Any one of these fixes it:</p><ul>${fixes.map(x => `<li>${x}</li>`).join("")}</ul>`;
     }
     // Weed mapping: lowest height (0.5 m steps) where, at this speed, shutter and aperture, the things that change
-    // with height all still work: motion blur within the limit, the camera keeps up with the overlap, and depth of
-    // field (2 px circle of confusion, focused on the ground) covers the height variation
+    // with height still work: motion blur within the limit and the camera keeps up with the overlap
     let finestAlt = Infinity;
     if (M().finest) {
-      const Hf = f * f / (N * 2 * pitch) + f;
       for (let a = 1; a <= 150; a += 0.5) {
-        const sMm = a * 1000, nearM = sMm * (Hf - f) / (Hf + sMm - 2 * f) / 1000;
-        if (v * t / (a * pitch / f) > bl || (alongS / alt) * a * (1 - fo) / v < miE || a - nearM < relief) continue;
+        if (v * t / (a * pitch / f) > bl || (alongS / alt) * a * (1 - fo) / v < miE) continue;
         finestAlt = a; break;
       }
     }
@@ -1444,7 +1430,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     $("spdhint").className = "fhint" + (v > maxSpdBlur ? " bad" : "");
 
     // ---- Sharpness
-    const cam = { blurPx, pitch, fmax, f, alt, relief, ab: p && kindOf(p) === "phaseone" ? 0.5 : 1.2 };
+    const cam = { blurPx, pitch, fmax, f, alt, ab: p && kindOf(p) === "phaseone" ? 0.5 : 1.2 };
     const sh0 = sharpness(N, cam);
     const exposable = apList.filter(n => isoFor(n, ss, L) <= isoLimit() * 1.12);
     const best = (exposable.length ? exposable : [apList[0]]).map(n => sharpness(n, cam)).reduce((a, b) => b.total < a.total ? b : a);
@@ -1493,7 +1479,6 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
       ["Motion", sh0.motion, "Slow down or use a faster shutter."],
       ["Lens edges", sh0.lens, "Stop down (higher f-number) for sharper edges."],
       ["Diffraction", sh0.diffraction, "Open up (lower f-number): at this pixel size, small apertures blur the image."],
-      ["Depth of field", sh0.defocus, "Stop down, fly higher or use a shorter lens to keep raised features in focus."],
     ];
     const worst = parts.reduce((a, b) => b[1] > a[1] ? b : a);
     $("contrib").innerHTML = parts.map(([k, x]) =>
@@ -1514,7 +1499,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
       row("Focus distance", len(alt, 0), "focused on the ground"),
       row("Sharp from", `${len(near, 1)} to ${len(far, 1)}`),
       row("Hyperfocal distance", len(H / 1000, 1), alt >= H / 1000 ? "beyond it: everything to infinity is sharp" : "flying below it"),
-      row("Sharp depth above ground", len(alt - near, 1), alt - near >= relief ? `covers ${len(relief, 0)} height variation` : `less than ${len(relief, 0)} height variation`),
+      row("Sharp depth above ground", len(alt - near, 1)),
     ].join("");
 
     // ---- Status pills
@@ -1582,13 +1567,12 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     if (!["s5", "s4", "s3"].includes(st.key)) warnings.push("sharpness");     // same line as Flight check: "fair" is flyable
     $("pilotwarn").hidden = !warnings.length;
     $("pilotwarn").textContent = warnings.length ? `Fix ${warnings.join(", ")} before entering these settings: see Recommended settings in Flight check.` : "";
-    const terrain = relief > alt * 0.1;
     const lensObj = curLens();
     // Rows: [setting, value, note, show] — show: "both", "adv" (Advanced only) or "quick" (Quick only)
     const pilotRoute = [
       ["Mission type", "Mapping (2D, ortho)", "", "adv"],
       ["Payload", p ? `${p.payload}${lensObj ? `, ${lensObj.mm} mm lens` : ""}` : "Custom camera", "", p && p.lenses ? "both" : "adv"],
-      ["Altitude mode", terrain ? "Terrain follow (import a DSM)" : "Relative to takeoff point (ALT)", terrain ? `height variation ${len(relief, 0)} is over 10% of altitude` : "", terrain ? "both" : "adv"],
+      ["Altitude mode", "Terrain follow", "", "both"],
       ["Route altitude", len(alt, 0), `Pilot 2 should show GSD ≈ ${gNow} ${gNowU}`, "both"],
       ["Route speed", spdS(v), "", "both"],
       ["Overlap (front / side)", `${Math.round(fo * 100)}% / ${Math.round(so * 100)}%`, "", "quick"],
@@ -1651,7 +1635,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
       row("Area flight time", timeS(flightS), `${areaS(areaM2, 0)} incl. 20% turns`),
       row("Photos / data", `${photos.toLocaleString()} · ${fmt(dataGB, 1)} GB`, `${fmt(photosPerHa * (imp() ? 1 / HA_AC : 1), 1)} per ${imp() ? "acre" : "ha"}`),
     ].join("");
-    $("assume").innerHTML = `Using ${Math.round(fo * 100)}/${Math.round(so * 100)}% overlap, a ${bl} px blur limit and ${len(relief, 0)} height variation. <button type="button" data-go="advanced">Change in Advanced</button>`;
+    $("assume").innerHTML = `Using ${Math.round(fo * 100)}/${Math.round(so * 100)}% overlap and a ${bl} px blur limit. <button type="button" data-go="advanced">Change in Advanced</button>`;
 
     // ---- Site estimate (rough reference sizes; lines flown along the long side)
     const site = SITES[state.site];
@@ -1860,7 +1844,6 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     fo: "<b>Front overlap</b> is how much each photo overlaps the next one along the flight line. <b>Higher</b> overlap gives the mapping software more matches, but means more photos and a shorter time between shots. 75–80% is typical for orthomosaics.",
     so: "<b>Side overlap</b> is how much neighbouring flight lines overlap. <b>Higher</b> overlap means lines closer together, so more lines and a longer flight. 65–70% is typical for orthomosaics; raise it over trees, water or low-texture ground.",
     bl: "<b>Blur limit</b> is the most motion blur you'll accept, in pixels. The safety checks and Recommend use it. <b>0.5 px</b> is strict and gives crisp detail; <b>1 px</b> is acceptable for general mapping; above that, fine detail smears.",
-    relief: "<b>Height variation</b> is the difference between the lowest and highest ground or objects in the site (slopes, buildings, trees). It sets how much depth of field you need. A flat sports ground is 1–2 m; hilly or built-up sites can be 20 m or more.",
     area: "<b>Survey area</b> is the size of the site in hectares (1 ha = 100 × 100 m). It's used to estimate the number of photos, flight lines and flight time.",
     site: "Pick a <b>typical site</b> to see rough line counts, photo counts and flight time for a soccer pitch, athletics oval or par 4 golf hole at your current settings. Averages only; real sites vary.",
     preset: "Choose your <b>drone or payload</b>. Presets fill in the sensor, lens, aperture range, fastest shutter, ISO range and photo interval. Choose <b>Custom camera</b> to enter your own, or pick a <b>saved profile</b>.",
@@ -1916,7 +1899,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
   // ---- Wire up
   $("sw").value = 17.3; $("sh").value = 13.0; $("fmax").value = 2.8; $("fmin").value = 11; $("mi").value = 1.0;
   setFlightRanges();
-  ["fo", "so", "bl", "area", "relief", "smax", "isomax", "isocap", "isomin"].forEach(k => $(k).value = defaults[k]);
+  ["fo", "so", "bl", "area", "smax", "isomax", "isocap", "isomin"].forEach(k => $(k).value = defaults[k]);
   $("stype").value = "mechanical";
   $("light").value = LIGHT_ORDER.findIndex(l => l.id === defaults.light);
   $("orient").value = defaults.orient;
@@ -1936,7 +1919,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
   $("isomax").addEventListener("input", () => { fillIsos(); calc(); });
   $("isomin").addEventListener("input", () => { fillIsos(); calc(); });
   $("stype").addEventListener("input", calc);
-  ["mp", "feq", "mi", "alt", "spd", "fo", "so", "bl", "area", "relief", "orient", "ap-r", "ss-r", "iso-r", "light", "isocap"].forEach(id => $(id).addEventListener("input", calc));
+  ["mp", "feq", "mi", "alt", "spd", "fo", "so", "bl", "area", "orient", "ap-r", "ss-r", "iso-r", "light", "isocap"].forEach(id => $(id).addEventListener("input", calc));
   Object.keys(FLIGHT).forEach(id => {
     $(id + "-r").addEventListener("input", () => { $(id).value = $(id + "-r").value; calc(); });
     // On leaving the box: empty or out-of-range values snap back inside the sanity limits
@@ -1980,7 +1963,6 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     $("mis-rules").innerHTML = state.mission ? m.rules : "Choose the mission first: it sets which drones and lenses fit, the ISO limit and the minimum height.";
     buildPresetOptions();
     if (apply) {
-      $("relief").value = imp() ? Math.round((m.relief || defaults.relief) / FT) : (m.relief || defaults.relief);   // grass is flat
     }
     $("isocap").value = m.isoCap || defaults.isocap;
     $("rectext").textContent = "";
@@ -2352,7 +2334,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
   // ---- Session: an active mission's inputs stay on this phone (browser storage, never sent anywhere) and clear
   // after 2 hours without use. Opening the app or having it on screen counts as use.
   const SESS_KEY = "dl-session-v1", SESS_H = 2;
-  const SESS_IDS = ["lens", "mp", "feq", "alt", "spd", "fo", "so", "bl", "area", "relief", "orient", "isocap", "light", "sw", "sh", "fmax", "fmin", "smax", "isomax", "isomin", "stype", "mi"];
+  const SESS_IDS = ["lens", "mp", "feq", "alt", "spd", "fo", "so", "bl", "area", "orient", "isocap", "light", "sw", "sh", "fmax", "fmin", "smax", "isomax", "isomin", "stype", "mi"];
   const sessRead = () => { try { return JSON.parse(localStorage.getItem(SESS_KEY) || "null"); } catch (e) { return null; } };
   const sessExpired = s => !s || !s.at || Date.now() - s.at > SESS_H * 3600000;
   function sessTouch() { const s = sessRead(); if (s && s.v) try { s.at = Date.now(); localStorage.setItem(SESS_KEY, JSON.stringify(s)); } catch (e) {} }
@@ -2386,7 +2368,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
       syncFormat(); fillIsos(); fillApertures(); fillShutters();
     }
     if (v.lens && hasOpt($("lens"), v.lens)) { $("lens").value = v.lens; applyLens(); }
-    ["alt", "spd", "fo", "so", "bl", "area", "relief", "orient", "isocap"].forEach(id => { if (v[id] != null) $(id).value = v[id]; });
+    ["alt", "spd", "fo", "so", "bl", "area", "orient", "isocap"].forEach(id => { if (v[id] != null) $(id).value = v[id]; });
     if (v.light != null && v.light !== "" && measuredEv === null) $("light").value = v.light;
     if (v.ap != null) { $("ap-r").value = nearestIdx(apList, v.ap); fillShutters(); }
     if (v.ss != null) $("ss-r").value = nearestIdx(ssList, v.ss);
@@ -2403,7 +2385,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     if (expired && measuredEv !== null) { measuredEv = null; lightAt = null; $("lm-msg").className = "hint"; $("lm-msg").textContent = LM_HELP; }
     $("cricket").checked = false;
     ["mp", "feq", "alt", "spd"].forEach(id => $(id).value = "");
-    ["fo", "so", "bl", "area", "relief", "isocap"].forEach(id => $(id).value = imp() && (id === "relief") ? Math.round(defaults[id] / FT) : imp() && id === "area" ? Math.round(defaults[id] * HA_AC) : defaults[id]);
+    ["fo", "so", "bl", "area", "isocap"].forEach(id => $(id).value = imp() && id === "area" ? Math.round(defaults[id] * HA_AC) : defaults[id]);
     $("orient").value = defaults.orient;
     state.lastP = null; state.lensFor = null; state.selectLens = null; state.pendingSess = null; state.picked = false; state.needRec = false; state.autoCam = true; clearTimeout(followT);
     sel.value = "";
