@@ -1419,7 +1419,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
       $("althint").textContent = !isFinite(finestAlt)
         ? "No height up to 150 m works at these settings. Slow down or stop down."
         : alt < finestAlt - 0.01
-        ? `Too low for these settings: ${len(finestAlt, 1)} (${fg} ${fgU}) is the lowest with no blur, enough focus depth and a camera that keeps up. Slow down or stop down to fly lower.`
+        ? `Too low for these settings: ${len(finestAlt, 1)} (${fg} ${fgU}) is the lowest with no blur and a camera that keeps up. Slow down or stop down to fly lower.`
         : `Finest detail at these settings: ${len(finestAlt, 1)} for ${fg} ${fgU}`;
       $("althint").className = "fhint" + (alt < finestAlt - 0.01 ? " bad" : "");
     } else {
@@ -1499,7 +1499,6 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
       row("Focus distance", len(alt, 0), "focused on the ground"),
       row("Sharp from", `${len(near, 1)} to ${len(far, 1)}`),
       row("Hyperfocal distance", len(H / 1000, 1), alt >= H / 1000 ? "beyond it: everything to infinity is sharp" : "flying below it"),
-      row("Sharp depth above ground", len(alt - near, 1)),
     ].join("");
 
     // ---- Status pills
@@ -1695,7 +1694,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     if (M().finest && isFinite(finestAlt) && alt >= finestAlt - 0.01) {
       const [fg, fgU] = gsdS(finestAlt * pitch / f);
       adv.push(alt > finestAlt * 1.15
-        ? `For finer weed detail you can fly as low as <b>${len(finestAlt, 1)}</b> (${fg} ${fgU}) at ${spdS(v)}, ${shutterS(t)} and f/${N} with blur, focus depth and capture interval all OK. Check for obstacles first.`
+        ? `For finer weed detail you can fly as low as <b>${len(finestAlt, 1)}</b> (${fg} ${fgU}) at ${spdS(v)}, ${shutterS(t)} and f/${N} with blur and capture interval both OK. Check for obstacles first.`
         : `You're at about the finest detail ${spdS(v)} and ${shutterS(t)} allow. Fly slower or use a faster shutter to go lower.`);
     }
     if (ms && msGain > 1.05) adv.push(`Low light for the multispectral cameras: they need about ${fmt(msGain, 1)}× gain at 1/30 s, which adds noise to NDVI. Fly in brighter light if you can.`);
