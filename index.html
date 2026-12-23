@@ -1,12 +1,22 @@
-<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png" type="image/png"><meta name="theme-color" content="#17212b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Droneland"><meta name="apple-mobile-web-app-status-bar-style" content="default"></head><body>
+<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png" type="image/png"><meta name="theme-color" content="#eef1f3" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#11171d" media="(prefers-color-scheme: dark)"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Droneland"><meta name="apple-mobile-web-app-status-bar-style" content="default"></head><body>
 <title>Droneland - Field Calculator</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<!-- Fonts load without holding up the first paint: the sheet starts as "print" and switches to "all" when it arrives (the script at the end also switches it, in case an inline handler is blocked) -->
+<link rel="stylesheet" id="font-css" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"></noscript>
 <style>
+/* Hallmark · checked: 2026-12-24 · genre: modern-minimal (inferred)
+ * floor: 0 FAIL · fixed: 57 (3, 7a, 10a, 20, 34, 38iii, 39a, 48, 64, 67, F1, F24; copy 19 and 63 by hand) · structural: 108 printed (24b spacing off the 4px scale)
+ * built: the project · redesign: polish · v2.0.0 */
+/* Hallmark · dismissed 41 · the panel inherits --ink from body, which turns pale in dark mode, so the dark panel already carries light text */
+/* Hallmark · dismissed 49 · the Recommend settings and Use the drone buttons run full width on a phone and wrap to two lines at 320 px instead of clipping */
+/* Hallmark · dismissed F4 · the GSD calculator button is a tinted secondary action beside an icon-only settings gear, so the header has no competing primary */
+/* Hallmark · dismissed F7 · inputs, the camera summary, the drawer close and the aspect buttons share one hairline box on purpose, so the instrument panel reads as one family */
 [hidden] { display: none !important; }
-/* Layout: two-panel flight-deck — inputs column on the left, readouts board on the right; stacks on phones */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overflow-x: clip; }   /* iPhone landscape: don’t inflate running text */
+/* Layout: two-panel flight-deck, inputs column on the left, readouts board on the right; stacks on phones */
 :root {
   --bg: #eef1f3;
   --panel: #ffffff;
@@ -15,7 +25,7 @@
   --line: #d3dae0;
   --accent: #d9730d;          /* aviation amber */
   --accent-soft: #fbead8; --on-accent: #17212b;
-  --accent-text: #9c4f00; --brand-text: #bf6308;   /* orange that reads as text in sun */
+  --accent-text: #9c4f00;   /* orange that reads as text in sun */
   --field: #f6f8f9;
   --good: #17703d;  --good-bg: #e2f3e9;
   --warn: #8a5200;  --warn-bg: #fdf0d9;
@@ -28,44 +38,57 @@
   --s3: #f0c419; --s3-fg: #2a2100;
   --s4: #8cc152; --s4-fg: #13240a;
   --s5: #157f43; --s5-fg: #ffffff;
+  /* depth: one tight shadow for what floats, one scrim behind the drawer */
+  --shadow-pop: 0 4px 12px rgba(10, 16, 22, .2);
+  --shadow-drawer: -6px 0 16px rgba(10, 16, 22, .2);
+  --scrim: rgba(10, 16, 22, .45);
+  /* camera meter: dark in every theme, so the live picture is judged on a neutral ground */
+  --lv-bg: #070b0e; --lv-bar: rgba(7, 11, 14, .55); --lv-panel: rgba(17, 23, 29, .9);
+  --lv-ink: #f4f7f9; --lv-ink-2: #e6ebef; --lv-mute: #93a1ae;
+  --lv-btn: #18212a; --lv-btn-line: #2a3642; --lv-go: #f39a3d; --lv-go-ink: #12181f;
+  --lv-track: rgba(244, 247, 249, .18); --lv-ring: rgba(244, 247, 249, .7);
+  --lv-bad: #e5484d; --lv-bad-ink: #ff8a8d; --lv-ok-ink: #f6b26b; --lv-good: #3fb950; --lv-good-ink: #5fd27a;
   --f-display: "Barlow Semi Condensed", "Arial Narrow", system-ui, sans-serif;
   --f-body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #11171d; --panel: #18212a; --ink: #e6ebef; --muted: #93a1ae; --line: #2a3642;
-  --accent: #f39a3d; --accent-text: #f39a3d; --brand-text: #f39a3d; --accent-soft: #3a2a18; --field: #121a21;
+  --accent: #f39a3d; --accent-text: #f39a3d; --accent-soft: #3a2a18; --field: #121a21;
   --good: #4cc483; --good-bg: #173326; --warn: #f0b350; --warn-bg: #3a2c12; --bad: #f2776c; --bad-bg: #3d1d1a;
   --fp-a: rgba(243,154,61,.25); --fp-b: rgba(90,160,220,.25); color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #11171d; --panel: #18212a; --ink: #e6ebef; --muted: #93a1ae; --line: #2a3642;
-  --accent: #f39a3d; --accent-text: #f39a3d; --brand-text: #f39a3d; --accent-soft: #3a2a18; --field: #121a21;
+  --accent: #f39a3d; --accent-text: #f39a3d; --accent-soft: #3a2a18; --field: #121a21;
   --good: #4cc483; --good-bg: #173326; --warn: #f0b350; --warn-bg: #3a2c12; --bad: #f2776c; --bad-bg: #3d1d1a;
   --fp-a: rgba(243,154,61,.25); --fp-b: rgba(90,160,220,.25); color-scheme: dark }
 
-body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.45; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.45; overflow-x: clip; }
 .wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 96px;   /* room for the floating sharpness badge */
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin-bottom: 22px; }
 h1 { font-family: var(--f-display); font-weight: 700; font-size: 30px; letter-spacing: .01em; margin: 0; text-wrap: balance; }
-h1 span { color: var(--brand-text); }
 .sub { color: var(--muted); margin: 4px 0 0; max-width: 60ch; }
 .setwrap { position: relative; }
 .setbtn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); cursor: pointer; }
 .setbtn:hover, .setbtn[aria-expanded="true"] { color: var(--accent); border-color: var(--accent); }
 .setpop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 35; display: flex; flex-direction: column; gap: 8px; padding: 12px; min-width: 200px;
-  background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, .25); }
-.setk { font: 600 11px var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow-pop); }
+.setk { font: 600 13px var(--f-body); color: var(--muted); }
 .setpop .units { display: flex; } .setpop .units button { flex: 1; min-height: 38px; }
 .units { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--panel); }
-.units button { font: 600 13px var(--f-display); letter-spacing: .06em; text-transform: uppercase; padding: 7px 14px; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+.units button { font: 600 14px var(--f-body); padding: 7px 14px; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
 .units button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 
 .tabs { display: inline-flex; gap: 4px; padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; margin-bottom: 18px; }
-.tabs button { font: 600 15px var(--f-display); letter-spacing: .04em; padding: 8px 18px; border: 0; border-radius: 5px; background: transparent; color: var(--muted); cursor: pointer; }
-.tabs button[aria-selected="true"] { background: var(--ink); color: var(--panel); }
+.tabs button { font: 600 16px var(--f-body); padding: 8px 18px; border: 0; border-radius: 5px; background: transparent; color: var(--muted); cursor: pointer; }
+.tabs button[aria-pressed="true"] { background: var(--ink); color: var(--panel); }
 .wrap[data-mode="quick"] .adv { display: none !important; }
 .wrap[data-mode="advanced"] .quick-only { display: none !important; }
+.wrap[data-mode="quick"] .adv.qshow { display: flex !important; }   /* Custom camera: sensor size is a required detail, so Quick shows it */
+.in:has(input[aria-invalid="true"]) { border-color: var(--bad); }
+.in:has(input[aria-invalid="true"]):focus-within { box-shadow: 0 0 0 3px var(--bad-bg); }
+#cam-assume { margin-top: 8px; }
 
 /* Side by side down to 700px (tablets, small laptops); results reflow by their own width below */
 .grid { display: grid; grid-template-columns: minmax(270px, 340px) minmax(0, 1fr); gap: 16px; align-items: start; }
@@ -89,7 +112,7 @@ h2 { font: 700 16px var(--f-display); letter-spacing: .08em; text-transform: upp
 }   /* collapsible cards: phones only */
 h2::before { content: ""; width: 4px; height: 14px; border-radius: 1px; background: var(--accent); margin-right: 2px; flex: none; }
 h2 > span:first-child { margin-right: auto; }
-h2 .est { text-transform: none; letter-spacing: 0; font: 400 12px var(--f-body); color: var(--muted); }
+h2 .est { text-transform: none; letter-spacing: 0; font: 400 13px var(--f-body); }
 
 .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .fields .full { grid-column: 1 / -1; }
@@ -106,6 +129,8 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .hint { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
 .fhint { font-size: 12px; font-weight: 400; color: var(--muted); }
 .fhint.bad { color: var(--bad); font-weight: 600; }
+.fhint.note { color: var(--warn); font-weight: 600; }
+.slider > .fhint.note:empty { margin-top: -6px; }       /* stays in the page for screen readers but takes no room */
 
 .camsum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 10px 12px; border-radius: 6px; background: var(--field); border: 1px solid var(--line); }
 .camsum b { font: 500 20px var(--f-mono); color: var(--ink); }
@@ -131,7 +156,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .donut { flex: none; }
 svg.donut text { font: 500 22px var(--f-mono); fill: var(--ink); }
 @media (prefers-reduced-motion: no-preference) { #dn { transition: stroke-dasharray .25s ease, stroke .25s ease; } }
-.stage { display: inline-block; font: 700 17px var(--f-display); letter-spacing: .06em; text-transform: uppercase; padding: 3px 12px; border-radius: 4px; }
+.stage { display: inline-block; font: 700 17px var(--f-display); padding: 3px 12px; border-radius: 4px; }
 .sh-top p { margin: 6px 0 0; }
 .pair { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; margin-top: 14px; font-size: 13px; color: var(--muted); }
 .pair .val { font: 500 13px var(--f-mono); color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
@@ -148,7 +173,7 @@ svg.donut text { font: 500 22px var(--f-mono); fill: var(--ink); }
 .pilot-warn { margin: 0 0 10px; padding: 8px 10px; border-radius: 6px; background: var(--warn-bg); color: var(--warn); font-weight: 600; font-size: 13px; }
 .copybtn { font: 600 12px var(--f-body); letter-spacing: 0; text-transform: none; padding: 3px 10px; border-radius: 5px; border: 1px solid var(--line); background: var(--field); color: var(--ink); cursor: pointer; }
 .lt { display: inline-flex; align-items: center; gap: 6px; }
-.info { position: relative; flex: none; width: 18px; height: 18px; padding: 0; border-radius: 50%; border: 1px solid var(--muted); background: transparent; color: var(--muted); font: 600 11px/1 var(--f-mono); display: inline-grid; place-items: center; cursor: pointer; }
+.info { position: relative; flex: none; width: 18px; height: 18px; padding: 0; border-radius: 50%; border: 1px solid var(--muted); background: transparent; color: var(--muted); font: 600 12px/1 var(--f-mono); display: inline-grid; place-items: center; cursor: pointer; }
 .info::after { content: ""; position: absolute; inset: -9px; }   /* bigger touch target */
 .info:hover { border-color: var(--accent); color: var(--accent); }
 .info[aria-expanded="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
@@ -159,10 +184,10 @@ svg.donut text { font: 500 22px var(--f-mono); fill: var(--ink); }
 .isoq.warn { color: var(--warn); background: var(--warn-bg); }
 .isoq.bad  { color: var(--bad);  background: var(--bad-bg); }
 .hdr-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.gsdbtn { font: 600 13px var(--f-display); letter-spacing: .06em; text-transform: uppercase; padding: 7px 14px; border-radius: 6px; border: 1.5px solid var(--accent); background: var(--accent-soft); color: var(--ink); cursor: pointer; }
+.gsdbtn { font: 600 14px var(--f-body); padding: 7px 14px; border-radius: 6px; border: 1.5px solid var(--accent); background: var(--accent-soft); color: var(--ink); cursor: pointer; }
 .gsdbtn:hover { background: var(--accent); color: var(--on-accent); }
-.scrim { position: fixed; inset: 0; background: rgba(10, 16, 22, .45); z-index: 40; }
-.drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 41; width: min(380px, 100vw); overflow-y: auto; background: var(--panel); border-left: 1px solid var(--line); box-shadow: -12px 0 32px rgba(0, 0, 0, .25);
+.scrim { position: fixed; inset: 0; background: var(--scrim); z-index: 40; }
+.drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 41; width: 100%; max-width: 380px; overflow-y: auto; background: var(--panel); border-left: 1px solid var(--line); box-shadow: var(--shadow-drawer);
   display: flex; flex-direction: column; gap: 14px;
   padding-top: max(18px, env(safe-area-inset-top, 0px)); padding-bottom: max(18px, env(safe-area-inset-bottom, 0px));
   padding-left: 18px; padding-right: max(18px, env(safe-area-inset-right, 0px)); }
@@ -173,16 +198,16 @@ svg.donut text { font: 500 22px var(--f-mono); fill: var(--ink); }
 .drawer-x { width: 34px; height: 34px; border-radius: 6px; border: 1px solid var(--line); background: var(--field); color: var(--ink); font: 400 22px/1 var(--f-body); cursor: pointer; }
 .drawer-body { display: flex; flex-direction: column; gap: 16px; }
 .g-aspect { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
-.g-aspect span { width: 100%; font-weight: 500; }
-.g-aspect button { flex: 1; font: 600 13px var(--f-body); padding: 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--field); color: var(--muted); cursor: pointer; }
-.g-aspect button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); box-shadow: inset 0 -3px 0 var(--accent); }
+.g-aspect > span { width: 100%; font-weight: 500; }
+.g-aspect > button { flex: 1; font: 600 13px var(--f-body); padding: 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--field); color: var(--muted); cursor: pointer; }
+.g-aspect > button[aria-pressed="true"] { background: var(--accent-soft); color: var(--ink); box-shadow: inset 0 -3px 0 var(--accent); }
 .g-out { border: 1px solid var(--line); border-radius: 8px; padding: 14px; background: var(--field); }
-.g-k { font: 600 12px var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.g-k { font: 600 13px var(--f-body); color: var(--muted); }
 .g-v { font: 500 36px var(--f-mono); font-variant-numeric: tabular-nums; margin-top: 2px; }
 .g-v small { font-size: 15px; color: var(--muted); margin-left: 4px; }
 .g-s { font-size: 13px; color: var(--muted); margin-top: 2px; }
 .g-use { align-self: flex-start; }
-.subh { font: 700 14px var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); margin: 18px 0 14px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
+.subh { font: 700 15px var(--f-display); color: var(--ink); margin: 18px 0 14px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 8px; }
 .subh::before { content: ""; width: 4px; height: 12px; border-radius: 1px; background: var(--accent); margin-right: 2px; flex: none; }
 .mis-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .mis-pick button { font: 600 14px var(--f-body); padding: 10px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--field); color: var(--muted); cursor: pointer; }
@@ -216,19 +241,19 @@ svg.donut text { font: 500 22px var(--f-mono); fill: var(--ink); }
 @media (max-width: 420px) { .lensrow { grid-template-columns: repeat(3, minmax(0, 1fr)); } .lensrow button { grid-column: 1 / -1; } }
 .prof-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; margin-top: 6px; }
 .copybtn.danger { border-color: var(--bad); color: var(--bad); }
-.copybtn:disabled { opacity: .5; cursor: default; }
+.copybtn:disabled { color: var(--muted); background: transparent; border-style: dashed; cursor: not-allowed; }
 #prof-msg:empty { display: none; }
 /* Floating sharpness badge: appears once the Image sharpness card scrolls out of view */
 .floatsharp { position: fixed; z-index: 30; display: flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; border-radius: 999px;
   right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  background: var(--panel); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 6px 20px rgba(0, 0, 0, .22); cursor: pointer; font: inherit; text-align: left; }
+  background: var(--panel); color: var(--ink); border: 1px solid var(--line); box-shadow: var(--shadow-pop); cursor: pointer; font: inherit; text-align: left; }
 .floatsharp:hover { border-color: var(--accent); }
 @media (prefers-reduced-motion: no-preference) { .floatsharp:not([hidden]) { animation: fsin .18s ease-out; } #fs-ring { transition: stroke-dasharray .25s ease, stroke .25s ease; } }
 @keyframes fsin { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
 .fs-txt { display: flex; flex-direction: column; line-height: 1.15; }
-.fs-k { font: 600 11px var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.fs-k { font: 600 13px var(--f-body); color: var(--muted); }
 .fs-v b { font: 500 18px var(--f-mono); font-variant-numeric: tabular-nums; }
-.fs-l { font: 700 12px var(--f-display); letter-spacing: .06em; text-transform: uppercase; padding: 1px 7px; border-radius: 3px; margin-left: 4px; }
+.fs-l { font: 700 13px var(--f-body); padding: 1px 7px; border-radius: 3px; margin-left: 4px; }
 .slider { display: flex; flex-direction: column; gap: 6px; }
 .fs-x { display: none; }
 /* ---- Phones: bigger touch targets, no iOS input zoom, full-width readout bar */
@@ -236,15 +261,15 @@ svg.donut text { font: 500 22px var(--f-mono); fill: var(--ink); }
 .sl-head { flex-direction: row; justify-content: space-between; align-items: baseline; }
 .sl-head b { font: 500 18px var(--f-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
 .sl-head b#light-v { font: 600 14px var(--f-body); text-align: right; }
-.sl-head b#light-v small { font: 500 12px var(--f-mono); color: var(--muted); margin-left: 4px; }
+.sl-head b#light-v small { font: 500 12px var(--f-body); font-variant-numeric: tabular-nums; color: var(--muted); margin-left: 4px; }
 input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); height: 24px; cursor: pointer; }
 .slider .scale { margin-top: -2px; }
-.recbtn { width: 100%; font: 600 15px var(--f-display); letter-spacing: .04em; padding: 10px; border-radius: 6px; border: 1.5px solid var(--accent); background: var(--accent-soft); color: var(--ink); cursor: pointer; }
+.recbtn { width: 100%; font: 600 15px var(--f-body); padding: 10px; border-radius: 6px; border: 1.5px solid var(--accent); background: var(--accent-soft); color: var(--ink); cursor: pointer; }
 .recbtn:hover:not(:disabled) { background: var(--accent); color: var(--on-accent); }
 .recbtn:disabled { border-color: var(--line); background: transparent; color: var(--muted); cursor: default; }
 .recwrap { margin-top: 14px; }
 /* Light card: what the maths is using right now, then the one-tap meter, then the preset fallback */
-.lread { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 8px; background: var(--field); border: 1.5px solid var(--line); border-left-width: 5px; }
+.lread { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 8px; background: var(--field); border: 1.5px solid var(--line); }
 .lread.measured { border-color: var(--good); }
 .lread.stale { border-color: var(--warn); }
 .lread.none .lr-ev, .lread.none .lr-name { color: var(--muted); }
@@ -256,28 +281,28 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); heigh
 .lread.stale .lr-age { color: var(--warn); font-weight: 600; }
 .ph-only { display: none; }
 .lmeter { display: none; }
-.lmbtn { flex-direction: row; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 54px; margin-top: 12px; border-radius: 10px; border: 0;
+.lmbtn { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 54px; margin-top: 12px; border-radius: 10px; border: 0;
   background: var(--accent); color: var(--on-accent); font: 700 18px var(--f-display); letter-spacing: .04em; text-transform: uppercase; cursor: pointer; }
 .lmbtn:hover { filter: brightness(1.06); }
 .lmbtn:active { transform: translateY(1px); }
 .lread.stale ~ .lmeter .lmbtn { box-shadow: 0 0 0 3px var(--warn-bg), 0 0 0 4.5px var(--warn); }
 .lpreset { margin-top: 14px; }
 #lm-msg:empty { display: none; }
-.lv { position: fixed; inset: 0; z-index: 60; background: #000; display: flex; flex-direction: column; }
+.lv { position: fixed; inset: 0; z-index: 60; background: var(--lv-bg); display: flex; flex-direction: column; }
 .lv video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.lv-top { position: relative; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px; background: rgba(0, 0, 0, .55); color: #fff; font: 500 15px var(--f-body); text-align: center; }
-.lv-panel { position: relative; margin-top: auto; padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); background: rgba(17, 23, 29, .9); color: #e6ebef; text-align: center; }
+.lv-top { position: relative; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px; background: var(--lv-bar); color: var(--lv-ink); font: 500 15px var(--f-body); text-align: center; }
+.lv-panel { position: relative; margin-top: auto; padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--lv-panel); color: var(--lv-ink-2); text-align: center; }
 .lv-ev { font: 500 40px var(--f-mono); }
-.lv-det { font: 14px var(--f-body); color: #93a1ae; margin-top: 4px; min-height: 1.4em; }
+.lv-det { font: 14px var(--f-body); color: var(--lv-mute); margin-top: 4px; min-height: 1.4em; }
 .lv-btns { display: flex; gap: 12px; margin-top: 14px; }
-.lv-btns button { flex: 1; min-height: 46px; border-radius: 8px; font: 600 16px var(--f-body); border: 1px solid #2a3642; background: #18212a; color: #e6ebef; }
-.lv-btns .lv-use { background: #f39a3d; border-color: #f39a3d; color: #111; }
-.lv-btns .lv-use:disabled { opacity: .4; }
+.lv-btns button { flex: 1; min-height: 46px; border-radius: 8px; font: 600 16px var(--f-body); border: 1px solid var(--lv-btn-line); background: var(--lv-btn); color: var(--lv-ink-2); }
+.lv-btns .lv-use { background: var(--lv-go); border-color: var(--lv-go); color: var(--lv-go-ink); }
+.lv-btns .lv-use:disabled { background: var(--lv-btn); border-color: var(--lv-btn-line); color: var(--lv-mute); cursor: not-allowed; }
 .lv.err .lv-top, .lv.err .lv-aim, .lv.err video { display: none; }
 .lv.err .lv-panel { margin-block: auto; }
 .lv.err .lv-ev { font: 600 24px var(--f-body); }
-.lv.err .lv-det { font-size: 16px; line-height: 1.5; color: #e6ebef; margin-top: 10px; }
-.lv-note { font: 12px var(--f-body); color: #93a1ae; margin-top: 10px; }
+.lv.err .lv-det { font-size: 16px; line-height: 1.5; color: var(--lv-ink-2); margin-top: 10px; }
+.lv-note { font: 12px var(--f-body); color: var(--lv-mute); margin-top: 10px; }
 .lmios { display: none; text-decoration: none; }
 .ios .lmbtn, .live .lmbtn { display: none; }
 .ios .lmbtn.lmios, .live .lmbtn.lmios { display: flex; }
@@ -285,16 +310,16 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); heigh
 .lv-tilt { display: flex; align-items: baseline; justify-content: center; gap: 10px; }
 .lv-ang { font: 500 30px var(--f-mono); font-variant-numeric: tabular-nums; }
 .lv-tmsg { font: 500 15px var(--f-body); text-align: left; }
-.lv-gauge { position: relative; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .18); margin: 10px auto 2px; max-width: 420px; }
-.lv-gauge i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 4px; background: #e5484d; }
-.lv-gauge b { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #fff; }
-.lv-scale { display: flex; justify-content: space-between; max-width: 420px; margin: 0 auto; font: 11px var(--f-mono); color: #93a1ae; }
-.lv[data-tilt="bad"] .lv-ang, .lv[data-tilt="bad"] .lv-tmsg { color: #ff8a8d; }
-.lv[data-tilt="ok"] .lv-ang { color: #f6b26b; } .lv[data-tilt="ok"] .lv-gauge i { background: #f39a3d; }
-.lv[data-tilt="good"] .lv-ang { color: #5fd27a; } .lv[data-tilt="good"] .lv-gauge i { background: #3fb950; }
+.lv-gauge { position: relative; height: 8px; border-radius: 4px; background: var(--lv-track); margin: 10px auto 2px; max-width: 420px; }
+.lv-gauge i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 4px; background: var(--lv-bad); }
+.lv-gauge b { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--lv-ink); }
+.lv-scale { display: flex; justify-content: space-between; max-width: 420px; margin: 0 auto; font: 12px var(--f-mono); color: var(--lv-mute); }
+.lv[data-tilt="bad"] .lv-ang, .lv[data-tilt="bad"] .lv-tmsg { color: var(--lv-bad-ink); }
+.lv[data-tilt="ok"] .lv-ang { color: var(--lv-ok-ink); } .lv[data-tilt="ok"] .lv-gauge i { background: var(--lv-go); }
+.lv[data-tilt="good"] .lv-ang { color: var(--lv-good-ink); } .lv[data-tilt="good"] .lv-gauge i { background: var(--lv-good); }
 .lv[data-tilt="none"] .lv-gauge, .lv[data-tilt="none"] .lv-scale, .lv[data-tilt="none"] .lv-ang { display: none; }
-.lv-aim { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border: 2px solid rgba(255, 255, 255, .7); border-radius: 50%; pointer-events: none; }
-.lv[data-tilt="good"] .lv-aim { border-color: #5fd27a; }
+.lv-aim { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border: 2px solid var(--lv-ring); border-radius: 50%; pointer-events: none; }
+.lv[data-tilt="good"] .lv-aim { border-color: var(--lv-good-ink); }
 
 #lm-msg.ok { color: var(--good); } #lm-msg.warn { color: var(--warn); }
 #recnote:empty { display: none; }
@@ -305,8 +330,7 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); heigh
 .contrib .top { color: var(--ink); font-weight: 600; }
 
 .status { display: flex; flex-wrap: wrap; gap: 8px; }
-.pill { font: 600 13px var(--f-body); padding: 5px 10px; border-radius: 999px; display: inline-flex; gap: 6px; align-items: center; }
-.pill::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.pill { font: 600 13px var(--f-body); padding: 5px 10px; border-radius: 999px; display: inline-flex; align-items: center; }
 .pill.good { color: var(--good); background: var(--good-bg); }
 .pill.warn { color: var(--warn); background: var(--warn-bg); }
 .pill.bad  { color: var(--bad);  background: var(--bad-bg); }
@@ -314,7 +338,7 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); heigh
 .big { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
 
 .big > div { background: var(--panel); padding: 14px 14px 12px; min-width: 0; }
-.big .k { font: 600 12px var(--f-display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.big .k { font: 600 13px var(--f-body); color: var(--muted); }
 .big .v { font: 500 26px var(--f-mono); font-variant-numeric: tabular-nums; margin-top: 4px; white-space: nowrap; }
 .big .v small { font-size: 13px; color: var(--muted); margin-left: 3px; }
 .big .s { font-size: 12px; color: var(--muted); margin-top: 2px; }
@@ -341,22 +365,22 @@ td .note { display: block; font: 12px var(--f-body); color: var(--muted); white-
 }
 
 .bar { height: 8px; border-radius: 4px; background: var(--field); border: 1px solid var(--line); position: relative; overflow: hidden; }
-.bar i { position: absolute; inset: 0 auto 0 0; border-radius: 4px; }
-.scale { display: flex; justify-content: space-between; font: 11px var(--f-mono); color: var(--muted); margin-top: 3px; }
+.bar i { position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(0); }
+.scale { display: flex; justify-content: space-between; font: 12px var(--f-mono); color: var(--muted); margin-top: 3px; }
 .bigv { font: 500 26px var(--f-mono); font-variant-numeric: tabular-nums; }
 .bigv small { font-size: 13px; color: var(--muted); margin-left: 3px; }
 .meter { margin-top: 10px; }
 
-svg text { font-family: var(--f-mono); font-size: 11px; fill: var(--muted); }
+svg text { font-family: var(--f-mono); font-size: 12px; fill: var(--muted); }
 .schem { overflow-x: auto; }
 .advice { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
 .advice li::marker { color: var(--accent); }
 footer { margin-top: 22px; font-size: 12px; color: var(--muted); max-width: 90ch; }
-@media (prefers-reduced-motion: no-preference) { .bar i { transition: width .25s ease; } }
+@media (prefers-reduced-motion: no-preference) { .bar i { transition: transform .25s ease; } }
 
 /* ---- Field use: verdict first, summaries on collapsed cards, glove-size steppers */
 .vhead { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 8px; border: 1.5px solid; margin-bottom: 12px; }
-.vhead b { font: 700 30px/1 var(--f-display); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.vhead b { font: 700 30px/1 var(--f-display); text-transform: uppercase; white-space: nowrap; }
 .vhead span { font: 600 15px/1.3 var(--f-body); color: var(--ink); text-wrap: balance; }
 .vhead.good { border-color: var(--good); background: var(--good-bg); } .vhead.good b { color: var(--good); }
 .vhead.warn { border-color: var(--warn); background: var(--warn-bg); } .vhead.warn b { color: var(--warn); }
@@ -397,7 +421,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
 .vrec { margin-top: 12px; padding: 12px 14px; border-radius: 8px; border: 1.5px solid var(--accent); background: var(--accent-soft); }
 .vrec[hidden] { display: none; }
 .vrec.none { border-color: var(--line); background: var(--field); }
-.vrec-h { font: 700 13px var(--f-display); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
+.vrec-h { font: 700 16px var(--f-display); margin-bottom: 4px; }
 .vrec ul { list-style: none; margin: 0; padding: 0; }
 .vrec li { display: flex; align-items: baseline; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--line); font: 500 16px var(--f-mono); font-variant-numeric: tabular-nums; }
 .vrec li:last-child { border-bottom: 0; }
@@ -428,23 +452,22 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
   .tabs { display: flex; } .tabs button { flex: 1; min-height: 42px; }
   .copybtn { min-height: 34px; padding-inline: 12px; }
   .colbtn { width: 36px; height: 36px; margin: -8px -8px -8px 0; }
-  .lmeter { display: block; }                                          /* camera light meter */
-  .lpreset { display: none; }                                         /* phones: light comes only from a camera reading, never a guess */
-  .ph-only { display: inline; }
   /* Field order on phones: verdict, then what to enter in Pilot 2, then the headline numbers */
   .out > #check { order: -3; } .out > #pilot { order: -2; } .out > #big { order: -1; }
   .vhead b { font-size: 28px; }
   .pilot { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .pilot > div:last-child { order: -1; }                               /* camera first: it changes with the light */
   #pilot td { padding: 10px 0; }
+  #pilot td:first-child { white-space: nowrap; padding-right: 12px; }      /* labels stay on one line; the value wraps instead */
   #pilot td:nth-child(2) { font-size: 17px; font-weight: 500; }
   .step { width: 42px; height: 42px; font-size: 22px; }
   .stepper input { width: 5ch; }
   .panel > h2 { flex-wrap: wrap; row-gap: 2px; }
+  .panel > h2 > span:first-child { flex: 1 1 0; min-width: 0; }            /* a long title wraps inside itself; Copy and the chevron never drop to a second line */
   .panel.collapsed .hsum { display: block; order: 9; flex-basis: 100%; padding-left: 14px; font: 500 14px var(--f-mono); letter-spacing: 0; text-transform: none; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .panel.collapsed h2 .est, .panel.collapsed h2 .copybtn { display: none; }
   .hsum.good { color: var(--good) !important; font-weight: 600 !important; } .hsum.warn { color: var(--warn) !important; font-weight: 600 !important; } .hsum.bad { color: var(--bad) !important; font-weight: 600 !important; }
-  .fs-go { display: grid; place-items: center; flex: none; min-width: 64px; height: 40px; padding: 0 8px; border-radius: 8px; font: 700 15px var(--f-display); letter-spacing: .05em; text-transform: uppercase; }
+  .fs-go { display: grid; place-items: center; flex: none; min-width: 64px; height: 40px; padding: 0 8px; border-radius: 8px; font: 700 15px var(--f-display); }
   .fs-go.good { background: var(--s5); color: var(--s5-fg); } .fs-go.warn { background: var(--s3); color: var(--s3-fg); } .fs-go.bad { background: var(--s1); color: var(--s1-fg); }
   .fs-go.wait { background: var(--accent-soft); color: var(--ink); border: 1.5px dashed var(--accent); }
   #fs.unready .fs-need { display: block; flex: 1; min-width: 0; font: 600 15px var(--f-body); line-height: 1.3; text-wrap: balance; }
@@ -468,35 +491,95 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
   #gsd-open, footer, .nomobile, .cam-locked .spec, .cam-locked #camhint { display: none !important; }
   .floatsharp { left: calc(10px + env(safe-area-inset-left, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     border-radius: 14px; padding: 8px 12px; gap: 10px; }
-  .fs-x { display: flex; flex: 1; flex-direction: column; line-height: 1.15; min-width: 0; }
+  .fs-x { display: flex; flex: 1 1 auto; flex-direction: column; line-height: 1.15; min-width: 0; }   /* natural width first, so a column never runs into its neighbour */
   .fs-x b { font: 500 17px var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .fs-x b small { font-size: 11px; color: var(--muted); margin-left: 2px; }
+  .fs-x b small { font-size: 12px; color: var(--muted); margin-left: 2px; }
   .fs-x b.warn { color: var(--warn); } .fs-x b.bad { color: var(--bad); }
   .floatsharp > svg { order: 3; } .fs-txt { order: 4; }
-  .fs-v b { font-size: 17px; } .fs-l { font-size: 11px; padding: 1px 5px; }
+  .fs-v b { font-size: 17px; } .fs-l { font-size: 12px; padding: 1px 5px; }
 }
 @media (pointer: coarse) { input[type="range"] { height: 36px; } }
-@media (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
+/* Field devices: phones, and touch tablets and controllers of any size. Light comes only from a camera reading, never a guess,
+   and every control is a 44 px target. (Mouse-and-keyboard computers keep the preset slider.) */
+@media (max-width: 700px), (pointer: coarse) {
+  .lmeter { display: block; }                                          /* camera light meter */
+  .lpreset { display: none; }
+  .ph-only { display: inline; }
+  .gsdbtn { min-height: 44px; }
+  .fields > label { justify-content: flex-end; }                       /* a label that wraps never pushes its box out of line */
+  .info::after { inset: -13px; }
   .vrec li { flex-wrap: wrap; }
   .vrec li span { min-width: 4.8em; }
   .vrec li s, .vrec li b { white-space: nowrap; }
-  .fs-k, .fs-l, .fs-x b small { font-size: 12px; }
   .setbtn { width: 44px; height: 44px; }
-  .tabs button, .units button, .mis-pick button, .site-pick button, .g-aspect button, .copybtn, .sess .copybtn, .recbtn, .in select, .in input, .numv input { min-height: 44px; }
+  .tabs button, .units button, .mis-pick button, .site-pick button, .g-aspect > button, .copybtn, .sess .copybtn, .recbtn, .in select, .in input, .numv input { min-height: 44px; }
   .copybtn { min-width: 44px; }
   .step { width: 44px; height: 44px; }
   input[type="range"] { height: 44px; }
+  .assume button { display: inline-block; padding-block: 13px; margin-block: -13px; }
+  .in input, .in select { font-size: 16px; }                           /* 16px stops iOS and iPadOS zooming on focus */
+}
+@media (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
   .colbtn { width: 44px; height: 44px; margin: -12px -10px -12px 0; }
   .panel > h2, .panel.collapsed > h2 { box-sizing: border-box; min-height: 44px; }
-  .assume button { display: inline-block; padding-block: 13px; margin-block: -13px; }
+}
+@media (max-width: 349px) { .fs-x b small { display: none; } }          /* very narrow phones: the GSD and Blur labels carry the meaning */
+/* Accessibility: skip link, screen-reader-only text, slider focus ring, high-contrast and forced-colour modes */
+.sr-only { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.skip { position: absolute; left: 12px; top: -80px; z-index: 100; padding: 10px 16px; border-radius: 8px; background: var(--ink); color: var(--panel); font: 600 15px var(--f-body); text-decoration: none; }
+.skip:focus { top: calc(8px + env(safe-area-inset-top, 0px)); }
+main:focus { outline: none; }
+/* Weak-signal start: until the script has started, the page shows one calm line, never buttons that do nothing yet */
+.boot { max-width: 1180px; margin: 0 auto; padding: 56px max(16px, env(safe-area-inset-right, 0px)) 56px max(16px, env(safe-area-inset-left, 0px)); text-align: center; color: var(--muted); font: 600 17px var(--f-display); }
+.boot p { margin: 0 0 14px; }
+html.dl-ready .boot { display: none; }
+html:not(.dl-ready) .wrap { visibility: hidden; height: 0; overflow: clip; padding-block: 0; }
+html:not(.dl-ready) #fs, html:not(.dl-ready) #gsd-drawer { display: none; }   /* nothing floats over a page that has not started */
+/* Offline cue under the title, and the two notes that sit above the calculator (new version ready, Add to Home Screen) */
+.offchip { display: inline-flex; align-items: center; gap: 5px; margin: 6px 0 0; padding: 2px 10px 2px 7px; border-radius: 999px; background: var(--good-bg); color: var(--good); font: 600 13px var(--f-body); }
+.offchip svg { width: 12px; height: 12px; flex: none; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.topnote { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 14px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 14px; }
+.topnote p { flex: 1 1 150px; margin: 0; }
+.topnote .copybtn { font-size: 14px; padding: 6px 14px; }
+.topnote .copybtn.go { border-color: var(--accent); background: var(--accent-soft); }
+input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 6px; }
+@media (prefers-contrast: more) {
+  :root { --muted: #36424d; --line: #6b7782; }
+  :root[data-theme="dark"] { --muted: #c9d3db; --line: #8a98a6; }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --muted: #c9d3db; --line: #8a98a6; } }
+@media (forced-colors: active) {
+  [aria-pressed="true"], .tabs button[aria-pressed="true"], .units button[aria-pressed="true"], .mis-pick button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .need, .vhead.wait, .needbtn { outline: 2px dashed CanvasText; }
+  .in:has(input[aria-invalid="true"]) { border-width: 3px; }
+  .guard, .vhead, .vrec, .floatsharp, .fs-go, .stage, .isoq, .pill { border: 2px solid CanvasText; }
+  #dn, #fs-ring { stroke: Highlight; }
+}
+/* Landscape phone: the readout bar becomes one slim row instead of a sixth of the screen */
+@media (pointer: coarse) and (max-height: 500px) {
+  .floatsharp { padding: 4px 12px; gap: 12px; border-radius: 12px; }
+  .fs-go { height: 32px; }
+  .fs-x, .fs-txt { flex-direction: row; align-items: baseline; gap: 6px; }
+  .fs-x b, .fs-v b { font-size: 16px; }
+  #fs.unready .fs-need { font-size: 14px; text-wrap: wrap; }
+  .wrap { padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px)); }
 }
 </style>
 
+<div class="boot" id="boot" role="status">Starting Droneland…</div>
+<noscript><style>#boot { display: none; }</style><div class="boot">Droneland needs JavaScript to calculate. Turn it on in your browser settings, then reload this page.</div></noscript>
 <div class="wrap" id="wrap" data-mode="quick">
+  <a class="skip" href="#main" id="skip">Skip to the calculator</a>
+  <div class="sr-only" id="sr-status" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div class="topnote" id="upd" hidden>
+    <p><b>Updated.</b> Tap Reload to use the new version.</p>
+    <button type="button" class="copybtn go" id="upd-go">Reload</button>
+  </div>
   <header>
     <div>
-      <h1>Droneland <span>Field Calculator</span></h1>
+      <h1>Droneland Field Calculator</h1>
       <p class="sub">GSD, motion blur, image sharpness, trigger interval and coverage for nadir mapping flights.</p>
+      <p class="offchip" id="off-chip" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span id="off-chip-t">Ready offline</span></p>
     </div>
     <div class="hdr-tools">
       <button type="button" class="gsdbtn" id="gsd-open" aria-haspopup="dialog" aria-controls="gsd-drawer">GSD calculator</button>
@@ -531,12 +614,17 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     </div>
   </header>
 
-  <div class="tabs" role="tablist" aria-label="Detail level">
-    <button id="t-quick" role="tab" aria-selected="true">Quick</button>
-    <button id="t-adv" role="tab" aria-selected="false">Advanced</button>
+  <div class="topnote" id="a2hs" hidden>
+    <p><b>Open it like an app.</b> Tap Share, then Add to Home Screen. Works with no signal.</p>
+    <button type="button" class="copybtn" id="a2hs-x">Got it</button>
   </div>
 
-  <div class="grid">
+  <div class="tabs" role="group" aria-label="Detail level">
+    <button type="button" id="t-quick" aria-pressed="true">Quick</button>
+    <button type="button" id="t-adv" aria-pressed="false">Advanced</button>
+  </div>
+
+  <main class="grid" id="main" tabindex="-1">
     <!-- INPUTS -->
     <div class="col">
       <section class="panel" id="light-p">
@@ -547,7 +635,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
         </div>
         <div class="lchg" id="lm-chg" aria-live="polite" hidden></div>
         <div class="lmeter">
-          <label class="lmbtn" for="lm-file"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="lm-t">Measure light</span></label>
+          <button type="button" class="lmbtn" id="lm-pick"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="lm-t">Measure light</span></button>
           <button type="button" class="lmbtn lmios" id="lm-sc"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg><span class="lm-t">Measure light</span></button>
           <input type="file" id="lm-file" accept="image/*" capture="environment" hidden>
           <p class="hint" id="lm-msg"></p>
@@ -572,7 +660,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
         <div class="sess" id="sess" hidden>
           <p class="sess-t" id="sess-t"></p>
           <button type="button" class="copybtn" id="sess-new">New mission</button>
-          <div class="sess-ask" id="sess-ask" hidden>
+          <div class="sess-ask" id="sess-ask" role="group" aria-label="Clear this mission?" hidden>
             <span>Clear the mission, drone and flight details? The light reading is kept.</span>
             <button type="button" class="copybtn danger" id="sess-yes">Clear</button>
             <button type="button" class="copybtn" id="sess-no">Cancel</button>
@@ -590,8 +678,13 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
           <label class="full" id="lens-l" hidden><span class="lt">Lens<button type="button" class="info" data-info="lens" aria-expanded="false" aria-label="About lens">i</button></span>
             <div class="in"><select id="lens"></select></div>
           </label>
-          <label id="mp-l"><span class="lt">Resolution<button type="button" class="info" data-info="mp" aria-expanded="false" aria-label="About resolution">i</button></span><div class="in"><input id="mp" type="number" step="1" min="1"><span class="u">MP</span></div></label>
-          <label id="feq-l"><span class="lt">Focal length<button type="button" class="info" data-info="feq" aria-expanded="false" aria-label="About focal length">i</button></span><div class="in"><input id="feq" type="number" step="1" min="4"><span class="u">mm eq.</span></div></label>
+          <label id="mp-l"><span class="lt">Resolution<button type="button" class="info" data-info="mp" aria-expanded="false" aria-label="About resolution">i</button></span><div class="in"><input id="mp" type="number" step="1" min="1" inputmode="decimal" enterkeyhint="next" autocomplete="off"><span class="u">MP</span></div></label>
+          <label id="feq-l"><span class="lt">Focal length<button type="button" class="info" data-info="feq" aria-expanded="false" aria-label="About focal length">i</button></span><div class="in"><input id="feq" type="number" step="1" min="4" inputmode="decimal" enterkeyhint="next" autocomplete="off"><span class="u">mm eq.</span></div></label>
+          <label class="adv full spec" id="fmt-l"><span class="lt">Sensor size<button type="button" class="info" data-info="fmt" aria-expanded="false" aria-label="About sensor size">i</button></span>
+            <div class="in"><select id="fmt"></select></div>
+          </label>
+          <label class="adv spec" id="sw-l"><span class="lt">Sensor width<button type="button" class="info" data-info="sensor" aria-expanded="false" aria-label="About sensor width">i</button></span><div class="in"><input id="sw" type="number" step="0.1" min="1" inputmode="decimal" enterkeyhint="next" autocomplete="off"><span class="u">mm</span></div></label>
+          <label class="adv spec" id="sh-l"><span class="lt">Sensor height<button type="button" class="info" data-info="sensor" aria-expanded="false" aria-label="About sensor height">i</button></span><div class="in"><input id="sh" type="number" step="0.1" min="1" inputmode="decimal" enterkeyhint="next" autocomplete="off"><span class="u">mm</span></div></label>
           <p class="full hint" id="camwait" hidden>Aperture, shutter and ISO are worked out once the mission, drone, altitude and speed are in.</p>
           <div class="full slider camset">
             <label class="sl-head" for="ap-r"><span class="lt">Aperture<button type="button" class="info" data-info="ap" aria-expanded="false" aria-label="About aperture">i</button></span> <b id="apv"></b></label>
@@ -609,32 +702,28 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
             <input type="range" id="iso-r" min="0" step="1">
             <div class="scale" id="iso-scale"></div>
           </div>
-          <div class="full expo camset" id="expo" aria-live="polite"></div>
-          <label class="adv full spec"><span class="lt">Sensor size<button type="button" class="info" data-info="fmt" aria-expanded="false" aria-label="About sensor size">i</button></span>
-            <div class="in"><select id="fmt"></select></div>
-          </label>
-          <label class="adv spec"><span class="lt">Sensor width<button type="button" class="info" data-info="sensor" aria-expanded="false" aria-label="About sensor width">i</button></span><div class="in"><input id="sw" type="number" step="0.1" min="1"><span class="u">mm</span></div></label>
-          <label class="adv spec"><span class="lt">Sensor height<button type="button" class="info" data-info="sensor" aria-expanded="false" aria-label="About sensor height">i</button></span><div class="in"><input id="sh" type="number" step="0.1" min="1"><span class="u">mm</span></div></label>
-          <label class="adv spec"><span class="lt">Widest aperture<button type="button" class="info" data-info="range" aria-expanded="false" aria-label="About widest aperture">i</button></span><div class="in"><span class="u pre">f /</span><input id="fmax" type="number" step="0.1" min="1"></div></label>
-          <label class="adv spec"><span class="lt">Narrowest aperture<button type="button" class="info" data-info="range" aria-expanded="false" aria-label="About narrowest aperture">i</button></span><div class="in"><span class="u pre">f /</span><input id="fmin" type="number" step="1" min="2"></div></label>
-          <label class="adv spec"><span class="lt">Fastest shutter<button type="button" class="info" data-info="smax" aria-expanded="false" aria-label="About fastest shutter">i</button></span><div class="in"><span class="u pre">1 /</span><input id="smax" type="number" step="500" min="100"><span class="u">s</span></div></label>
-          <label class="adv spec"><span class="lt">Highest ISO<button type="button" class="info" data-info="isomax" aria-expanded="false" aria-label="About highest iso">i</button></span><div class="in"><input id="isomax" type="number" step="100" min="100"></div></label>
-          <label class="adv spec"><span class="lt">Max ISO to recommend<button type="button" class="info" data-info="isocap" aria-expanded="false" aria-label="About max iso to recommend">i</button></span><div class="in"><input id="isocap" type="number" step="100" min="100"></div></label>
-          <label class="adv spec"><span class="lt">Lowest ISO<button type="button" class="info" data-info="isomin" aria-expanded="false" aria-label="About lowest iso">i</button></span><div class="in"><input id="isomin" type="number" step="100" min="50"></div></label>
+          <div class="full expo camset" id="expo"></div>
+          <label class="adv spec"><span class="lt">Widest aperture<button type="button" class="info" data-info="range" aria-expanded="false" aria-label="About widest aperture">i</button></span><div class="in"><span class="u pre">f /</span><input id="fmax" type="number" step="0.1" min="1" inputmode="decimal" enterkeyhint="next" autocomplete="off"></div></label>
+          <label class="adv spec"><span class="lt">Narrowest aperture<button type="button" class="info" data-info="range" aria-expanded="false" aria-label="About narrowest aperture">i</button></span><div class="in"><span class="u pre">f /</span><input id="fmin" type="number" step="1" min="2" inputmode="decimal" enterkeyhint="next" autocomplete="off"></div></label>
+          <label class="adv spec"><span class="lt">Fastest shutter<button type="button" class="info" data-info="smax" aria-expanded="false" aria-label="About fastest shutter">i</button></span><div class="in"><span class="u pre">1 /</span><input id="smax" type="number" step="500" min="100" inputmode="numeric" enterkeyhint="next" autocomplete="off"><span class="u">s</span></div></label>
+          <label class="adv spec"><span class="lt">Highest ISO<button type="button" class="info" data-info="isomax" aria-expanded="false" aria-label="About highest iso">i</button></span><div class="in"><input id="isomax" type="number" step="100" min="100" inputmode="numeric" enterkeyhint="next" autocomplete="off"></div></label>
+          <label class="adv spec"><span class="lt">Max ISO to use<button type="button" class="info" data-info="isocap" aria-expanded="false" aria-label="About max iso to use">i</button></span><div class="in"><input id="isocap" type="number" step="100" min="100" inputmode="numeric" enterkeyhint="next" autocomplete="off"></div></label>
+          <label class="adv spec"><span class="lt">Lowest ISO<button type="button" class="info" data-info="isomin" aria-expanded="false" aria-label="About lowest iso">i</button></span><div class="in"><input id="isomin" type="number" step="100" min="50" inputmode="numeric" enterkeyhint="next" autocomplete="off"></div></label>
           <label class="adv spec"><span class="lt">Shutter type<button type="button" class="info" data-info="stype" aria-expanded="false" aria-label="About shutter type">i</button></span>
             <div class="in"><select id="stype"><option value="mechanical">Mechanical</option><option value="global">Global (electronic)</option><option value="rolling">Rolling (electronic)</option></select></div>
           </label>
-          <label class="adv spec"><span class="lt">Min. capture interval<button type="button" class="info" data-info="mi" aria-expanded="false" aria-label="About min. capture interval">i</button></span><div class="in"><input id="mi" type="number" step="0.1" min="0.1"><span class="u">s</span></div></label>
+          <label class="adv spec"><span class="lt">Min. capture interval<button type="button" class="info" data-info="mi" aria-expanded="false" aria-label="About min. capture interval">i</button></span><div class="in"><input id="mi" type="number" step="0.1" min="0.1" inputmode="decimal" enterkeyhint="next" autocomplete="off"><span class="u">s</span></div></label>
           <label class="adv spec"><span class="lt">Long side of photo<button type="button" class="info" data-info="orient" aria-expanded="false" aria-label="About long side of photo">i</button></span>
             <div class="in"><select id="orient"><option value="across">Across track</option><option value="along">Along track</option></select></div>
           </label>
         </div>
         <p class="hint" id="camhint"></p>
+        <p class="assume quick-only" id="cam-assume" hidden><span id="cam-assume-t"></span> <button type="button" data-go="advanced">Change in Advanced</button></p>
         <div class="prof" id="prof" hidden>
           <div id="prof-save" hidden>
             <span class="lt"><label for="prof-name">Save this camera as a profile</label><button type="button" class="info" data-info="prof" aria-expanded="false" aria-label="About saving a profile">i</button></span>
             <div class="prof-row">
-              <div class="in"><input id="prof-name" type="text" maxlength="60" placeholder="e.g. Phase One iXM-GS120"></div>
+              <div class="in"><input id="prof-name" type="text" maxlength="60" autocapitalize="words" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="e.g. Phase One iXM-GS120"></div>
               <button type="button" class="copybtn" id="prof-save-btn">Save</button>
             </div>
             <p class="hint" style="margin:0">Saves the specs on both tabs (sensor size, limits and shutter type are on Advanced). Saved profiles are shared with everyone who uses this page.</p>
@@ -642,9 +731,9 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
           <div id="prof-lens" class="prof-lens" hidden>
             <span class="lt">Add a lens to this profile<button type="button" class="info" data-info="addlens" aria-expanded="false" aria-label="About adding a lens">i</button></span>
             <div class="lensrow">
-              <div class="in"><input id="nl-mm" type="number" step="0.1" min="1" placeholder="80" aria-label="New lens focal length in mm"><span class="u">mm</span></div>
-              <div class="in"><span class="u pre">f/</span><input id="nl-fmax" type="number" step="0.1" min="0.7" placeholder="5.6" aria-label="Widest aperture"></div>
-              <div class="in"><span class="u pre">to f/</span><input id="nl-fmin" type="number" step="1" min="0.7" placeholder="22" aria-label="Narrowest aperture"></div>
+              <div class="in"><input id="nl-mm" type="number" step="0.1" min="1" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="80" aria-label="New lens focal length in mm"><span class="u">mm</span></div>
+              <div class="in"><span class="u pre">f/</span><input id="nl-fmax" type="number" step="0.1" min="0.7" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="5.6" aria-label="Widest aperture"></div>
+              <div class="in"><span class="u pre">to f/</span><input id="nl-fmin" type="number" step="1" min="0.7" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="22" aria-label="Narrowest aperture"></div>
               <button type="button" class="copybtn" id="nl-add">Add lens</button>
             </div>
             <p class="hint" style="margin:0">Use the focal length printed on the lens, not the 35 mm equivalent.</p>
@@ -663,36 +752,42 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
         <h3 class="subh">Flight</h3>
         <div class="fields">
           <div class="full slider">
-            <label class="sl-head" for="alt"><span class="lt">Altitude AGL<button type="button" class="info" data-info="alt" aria-expanded="false" aria-label="About altitude agl">i</button></span> <span class="numv stepper"><button type="button" class="step" data-step="alt" data-d="-1" aria-label="Lower altitude">−</button><input type="number" id="alt" inputmode="decimal" step="any" placeholder="—"><span class="nu" id="alt-u"></span><button type="button" class="step" data-step="alt" data-d="1" aria-label="Raise altitude">+</button></span></label>
+            <label class="sl-head" for="alt"><span class="lt">Altitude AGL<button type="button" class="info" data-info="alt" aria-expanded="false" aria-label="About altitude agl">i</button></span> <span class="numv stepper"><button type="button" class="step" data-step="alt" data-d="-1" aria-label="Lower altitude">−</button><input type="number" id="alt" inputmode="decimal" enterkeyhint="done" autocomplete="off" step="any" placeholder="—" aria-describedby="alt-note althint"><span class="nu" id="alt-u"></span><button type="button" class="step" data-step="alt" data-d="1" aria-label="Raise altitude">+</button></span></label>
             <input type="range" id="alt-r" aria-label="Altitude AGL slider">
             <div class="scale" id="alt-scale"></div>
             <span class="fhint" id="althint"></span>
+            <span class="fhint note" id="alt-note" role="status"></span>
           </div>
           <div class="full slider">
-            <label class="sl-head" for="spd"><span class="lt">Flight speed<button type="button" class="info" data-info="spd" aria-expanded="false" aria-label="About flight speed">i</button></span> <span class="numv stepper"><button type="button" class="step" data-step="spd" data-d="-1" aria-label="Lower speed">−</button><input type="number" id="spd" inputmode="decimal" step="any" placeholder="—"><span class="nu" id="spd-u"></span><button type="button" class="step" data-step="spd" data-d="1" aria-label="Raise speed">+</button></span></label>
+            <label class="sl-head" for="spd"><span class="lt">Flight speed<button type="button" class="info" data-info="spd" aria-expanded="false" aria-label="About flight speed">i</button></span> <span class="numv stepper"><button type="button" class="step" data-step="spd" data-d="-1" aria-label="Lower speed">−</button><input type="number" id="spd" inputmode="decimal" enterkeyhint="done" autocomplete="off" step="any" placeholder="—" aria-describedby="spd-note spdhint"><span class="nu" id="spd-u"></span><button type="button" class="step" data-step="spd" data-d="1" aria-label="Raise speed">+</button></span></label>
             <input type="range" id="spd-r" aria-label="Flight speed slider">
             <div class="scale" id="spd-scale"></div>
             <span class="fhint" id="spdhint"></span>
+            <span class="fhint note" id="spd-note" role="status"></span>
           </div>
           <div class="full slider adv">
-            <label class="sl-head" for="fo"><span class="lt">Front overlap<button type="button" class="info" data-info="fo" aria-expanded="false" aria-label="About front overlap">i</button></span> <span class="numv"><input type="number" id="fo" inputmode="decimal" step="any"><span class="nu" id="fo-u"></span></span></label>
+            <label class="sl-head" for="fo"><span class="lt">Front overlap<button type="button" class="info" data-info="fo" aria-expanded="false" aria-label="About front overlap">i</button></span> <span class="numv"><input type="number" id="fo" inputmode="decimal" enterkeyhint="done" autocomplete="off" step="any" aria-describedby="fo-note"><span class="nu" id="fo-u"></span></span></label>
             <input type="range" id="fo-r" aria-label="Front overlap slider">
             <div class="scale" id="fo-scale"></div>
+            <span class="fhint note" id="fo-note" role="status"></span>
           </div>
           <div class="full slider adv">
-            <label class="sl-head" for="so"><span class="lt">Side overlap<button type="button" class="info" data-info="so" aria-expanded="false" aria-label="About side overlap">i</button></span> <span class="numv"><input type="number" id="so" inputmode="decimal" step="any"><span class="nu" id="so-u"></span></span></label>
+            <label class="sl-head" for="so"><span class="lt">Side overlap<button type="button" class="info" data-info="so" aria-expanded="false" aria-label="About side overlap">i</button></span> <span class="numv"><input type="number" id="so" inputmode="decimal" enterkeyhint="done" autocomplete="off" step="any" aria-describedby="so-note"><span class="nu" id="so-u"></span></span></label>
             <input type="range" id="so-r" aria-label="Side overlap slider">
             <div class="scale" id="so-scale"></div>
+            <span class="fhint note" id="so-note" role="status"></span>
           </div>
           <div class="full slider adv">
-            <label class="sl-head" for="bl"><span class="lt">Blur limit<button type="button" class="info" data-info="bl" aria-expanded="false" aria-label="About blur limit">i</button></span> <span class="numv"><input type="number" id="bl" inputmode="decimal" step="any"><span class="nu" id="bl-u"></span></span></label>
+            <label class="sl-head" for="bl"><span class="lt">Blur limit<button type="button" class="info" data-info="bl" aria-expanded="false" aria-label="About blur limit">i</button></span> <span class="numv"><input type="number" id="bl" inputmode="decimal" enterkeyhint="done" autocomplete="off" step="any" aria-describedby="bl-note"><span class="nu" id="bl-u"></span></span></label>
             <input type="range" id="bl-r" aria-label="Blur limit slider">
             <div class="scale" id="bl-scale"></div>
+            <span class="fhint note" id="bl-note" role="status"></span>
           </div>
           <div class="full slider adv">
-            <label class="sl-head" for="area"><span class="lt">Survey area<button type="button" class="info" data-info="area" aria-expanded="false" aria-label="About survey area">i</button></span> <span class="numv"><input type="number" id="area" inputmode="decimal" step="any"><span class="nu" id="area-u"></span></span></label>
+            <label class="sl-head" for="area"><span class="lt">Survey area<button type="button" class="info" data-info="area" aria-expanded="false" aria-label="About survey area">i</button></span> <span class="numv"><input type="number" id="area" inputmode="decimal" enterkeyhint="done" autocomplete="off" step="any" aria-describedby="area-note"><span class="nu" id="area-u"></span></span></label>
             <input type="range" id="area-r" aria-label="Survey area slider">
             <div class="scale" id="area-scale"></div>
+            <span class="fhint note" id="area-note" role="status"></span>
           </div>
           <div class="full site adv">
             <span class="lt site-l">Site estimate<button type="button" class="info" data-info="site" aria-expanded="false" aria-label="About site estimate">i</button></span>
@@ -717,7 +812,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     <div class="col out">
       <section class="panel" id="check">
         <h2><span>Flight check</span><span class="hsum" id="sum-check"></span></h2>
-        <div class="vhead" id="vhead" aria-live="polite"><b id="vword"></b><span id="vtext"></span></div>
+        <div class="vhead" id="vhead"><b id="vword"></b><span id="vtext"></span></div>
         <div class="status" id="status"></div>
         <div class="vrec" id="vrec" hidden>
           <div class="vrec-h" id="vrec-h">Recommended settings</div>
@@ -725,10 +820,10 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
           <p class="vrec-why" id="vrec-why"></p>
           <button type="button" class="recbtn vfix" id="vfix">Use these settings</button>
         </div>
-        <p class="hint" id="vnote" aria-live="polite"></p>
+        <p class="hint" id="vnote"></p>
       </section>
 
-      <section class="guard" id="guard" aria-live="polite"></section>
+      <section class="guard" id="guard"></section>
 
       <section class="panel" id="sharp">
         <h2><span>Image sharpness</span><span class="est">estimate</span><span class="hsum" id="sum-sharp"></span></h2>
@@ -746,7 +841,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
         <div class="recwrap" hidden>
           <button type="button" class="recbtn" id="rec">Recommend settings for this altitude</button>
           <p class="hint" id="recnote"></p>
-          <p class="hint" id="rectext" aria-live="polite"></p>
+          <p class="hint" id="rectext"></p>
         </div>
       </section>
 
@@ -802,7 +897,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
         <ul class="advice" id="advice"></ul>
       </section>
     </div>
-  </div>
+  </main>
 
   <footer class="adv">
     Assumes a nadir camera with mechanical shutter (the Mavic 4 Pro and Mini 3 presets are electronic-shutter only and are flagged), focus set on the ground, terrain follow holding a constant height above it, constant flight speed and square pixels. The sharpness score combines lens sharpness and motion blur. Lens sharpness balances edge softness (easing as you stop down from wide open), diffraction (growing as you stop down, sooner on small pixels), so each camera has a best aperture; motion blur comes from flight speed, shutter speed and GSD. Both are estimated as blur size in pixels at the edge of the frame. Lens sharpness is a general model, not a test of your specific lens. Exposure uses typical scene brightness for each light condition (clear midday sun = EV 16, bright sun = EV 15 at ISO 100) and assumes a correctly metered, average ground scene; very dark or bright ground (water, snow, fresh asphalt) needs adjusting. Stopping down lets in less light, so raise ISO rather than slow the shutter. Coverage time excludes takeoff and landing and adds 20% for turns. The altitude warning uses the common 120 m / 400 ft AGL limit; check your local rules and waivers.
@@ -852,7 +947,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
       <div class="g-s" id="g-fp"></div>
     </div>
     <button type="button" class="copybtn g-use" id="g-use">Use the drone selected in the calculator</button>
-    <p class="hint" style="margin:0">Uses the 35 mm-equivalent focal length, so sensor size isn't needed. Results can differ slightly from the main calculator, which uses each drone's exact sensor and lens.</p>
+    <p class="hint" style="margin:0">Uses the 35 mm-equivalent focal length, so sensor size isn’t needed. Results can differ slightly from the main calculator, which uses each drone’s exact sensor and lens.</p>
   </div>
 </aside>
 
@@ -915,15 +1010,15 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
   const $ = id => document.getElementById(id);
   const FT = 0.3048, MPH = 0.44704, HA_AC = 2.47105;
   const state = { units: "metric", mission: null, recWhy: [], autoCam: true };
-  // Droneland mission types: each sets the drone, lens, ISO ceiling and altitude rule, in that order of decision
+  // Droneland mission types: each limits which drones and lenses fit, the ISO ceiling and the minimum height. Nothing is pre-filled.
   const MISSIONS = {
-    site:  { name: "Site establishment", lower: "site establishment", drones: ["p1"], lenses: { p1: [35, 50] }, lens: 35, isoCap: 1600, altMin: 50, alt: 60,
+    site:  { name: "Site establishment", lower: "site establishment", drones: ["p1"], lenses: { p1: [35, 50] }, isoCap: 1600, altMin: 50,
              why: "clears trees and power lines",
-             rules: "<b>Zenmuse P1</b> with the <b>35 or 50 mm</b> lens · <b>50 m AGL or higher</b> to clear trees and power lines · ISO up to <b>1,600</b>." },
-    ndvi:  { name: "NDVI scan", lower: "NDVI scan", drones: ["m3m"], isoCap: 2000, altMin: 20, alt: 30, why: "normal NDVI height", cricket: true,
-             rules: "<b>Mavic 3 Multispectral</b>, RGB and multispectral together · <b>20 m AGL or higher</b> (lower for turf cricket pitches) · ISO up to <b>2,000</b>." },
-    weed:  { name: "Weed mapping", lower: "weed mapping", drones: ["p1", "phaseone"], lenses: { p1: [50], phaseone: [150] }, preset: "p1", lens: 50, isoCap: 800, alt: 20, altFor: { p1: 20, phaseone: 80 }, finest: true,
-             rules: "<b>Zenmuse P1</b> with the <b>50 mm</b> lens, or the <b>Phase One iXM-GS120</b> with the <b>150 mm</b> lens · fly as low as blur and the camera allow for the <b>finest GSD</b> · ISO up to <b>800</b>." },
+             rules: "<b>Zenmuse P1</b> with the <b>35 or 50 mm</b> lens. <b>50 m AGL or higher</b> to clear trees and power lines. ISO up to <b>1,600</b>." },
+    ndvi:  { name: "NDVI scan", lower: "NDVI scan", drones: ["m3m"], isoCap: 2000, altMin: 20, why: "normal NDVI height", cricket: true,
+             rules: "<b>Mavic 3 Multispectral</b>, RGB and multispectral together. <b>20 m AGL or higher</b> (lower for turf cricket pitches). ISO up to <b>2,000</b>." },
+    weed:  { name: "Weed mapping", lower: "weed mapping", drones: ["p1", "phaseone"], lenses: { p1: [50], phaseone: [150] }, isoCap: 800, altFor: { p1: 20, phaseone: 80 }, finest: true,
+             rules: "<b>Zenmuse P1</b> with the <b>50 mm</b> lens, or the <b>Phase One iXM-GS120</b> with the <b>150 mm</b> lens. Fly as low as blur and the camera allow for the <b>finest GSD</b>. ISO up to <b>800</b>." },
     other: { name: "Other", rules: "No mission rules: any drone, your own altitude and ISO limits." },
   };
   const M = () => MISSIONS[state.mission] || MISSIONS.other;
@@ -992,6 +1087,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
   }
   const curLight = () => measuredEv !== null ? { id: "measured", name: "Measured light", ev: measuredEv }
     : LIGHT_ORDER[+$("light").value] || LIGHT_ORDER[LIGHT_ORDER.length - 1];
+  const fph = new Option("Choose sensor size…", ""); fph.disabled = true; fmtSel.add(fph);   // a custom camera starts with no sensor chosen
   FORMATS.forEach(p => fmtSel.add(new Option(p.name, p.id)));
   const preset = () => [...PRESETS, ...saved].find(x => x.id === sel.value && x.id !== "custom");
 
@@ -1024,15 +1120,20 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
   }
   const shuttersAt = N => SHUTTERS.filter(n => n <= shutterCap(N));
   const aperturesFor = (fmax, fmin) => APERTURES.filter(n => n >= fmax - 0.05 && n <= fmin + 0.05);
+  // The three stop lists are never left empty: a half-typed or impossible camera spec keeps the last good list
+  // (the spec check below holds the verdict back and names the field), so no readout can print "f/undefined".
   function fillApertures() {
-    const cur = apList.length ? getAp() : defaults.ap;
-    apList = aperturesFor(+$("fmax").value, +$("fmin").value);
+    const lo = parseFloat($("fmax").value), hi = parseFloat($("fmin").value);
+    if (!(lo > 0 && hi >= lo)) return;
+    const cur = apList.length ? getAp() : defaults.ap, list = aperturesFor(lo, hi);
+    apList = list.length ? list : [lo];                                // a range with no standard stop in it: use its widest end
     fillSlider("ap", apList, cur, n => `f/${n}`);
   }
   function fillShutters() {
     const cur = ssList.length ? getSs() : defaults.ss;
-    const N = getAp();
-    ssList = shuttersAt(N);
+    const N = getAp(), list = shuttersAt(N);
+    if (!list.length) return;
+    ssList = list;
     fillSlider("ss", ssList, Math.min(cur, ssList[ssList.length - 1]), n => `1/${n}`);
     const p = preset();
     $("ssnote").textContent = p && p.wide && N < p.wide.below - 0.05
@@ -1040,9 +1141,11 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
       : "";
   }
   function fillIsos() {
+    const lo = parseFloat($("isomin").value), hi = parseFloat($("isomax").value);
+    if (!(lo > 0 && hi >= lo)) { if (isoList.length) return; }            // half-typed or impossible: keep the last good list
     const cur = isoList.length ? getIso() : defaults.iso;
-    isoList = ISOS.filter(n => n >= (+$("isomin").value || 100) && n <= (+$("isomax").value || 6400));
-    if (!isoList.length) isoList = [100];
+    const list = ISOS.filter(n => n >= (lo > 0 ? lo : 100) && n <= (hi > 0 ? hi : 6400));
+    isoList = list.length ? list : [lo > 0 ? lo : 100];                    // a range with no standard stop in it: use its lowest end
     fillSlider("iso", isoList, cur, n => `${n}`);
   }
   function applyLens() {
@@ -1050,10 +1153,80 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     if (l) { $("fmax").value = l.fmax; $("fmin").value = l.fmin; }
     fillApertures(); fillShutters();
   }
+  // The dropdown always describes the width and height fields: empty = "Choose sensor size…", a known size = that size,
+  // anything else (or one side typed so far) = "Other". Never a stale answer.
   function syncFormat() {
-    const sw = +$("sw").value, sh = +$("sh").value;
-    const m = FORMATS.find(x => x.sw && Math.abs(x.sw - sw) < 0.5 && Math.abs(x.sh - sh) < 0.5);
-    fmtSel.value = m ? m.id : "custom";
+    const rw = $("sw").value.trim(), rh = $("sh").value.trim(), sw = +rw, sh = +rh;
+    const m = rw !== "" && rh !== "" && FORMATS.find(x => x.sw && Math.abs(x.sw - sw) < 0.5 && Math.abs(x.sh - sh) < 0.5);
+    fmtSel.value = rw === "" && rh === "" ? "" : m ? m.id : "custom";
+    sensorUI();
+  }
+  // Custom camera on Quick: the sensor size is a required detail, so it shows there; width and height only for "Other"
+  function sensorUI() {
+    const custom = sel.value === "custom", other = custom && fmtSel.value === "custom";
+    $("fmt-l").classList.toggle("qshow", custom);
+    $("sw-l").classList.toggle("qshow", other); $("sh-l").classList.toggle("qshow", other);
+  }
+  // Custom camera limits: [min, max, name, text before a number, text after]. The fields have no other source of truth, so
+  // anything outside these (or a pair that contradicts itself) stops the verdict and is named on the field, never silently
+  // clamped or ignored.
+  const SPEC = {
+    mp:     [0.5, 1000,   "Resolution",            "", " MP"],
+    feq:    [4, 2000,     "Focal length",          "", " mm"],
+    sw:     [1, 100,      "Sensor width",          "", " mm"],
+    sh:     [1, 100,      "Sensor height",         "", " mm"],
+    fmax:   [0.7, 64,     "Widest aperture",       "f/", ""],
+    fmin:   [0.7, 64,     "Narrowest aperture",    "f/", ""],
+    smax:   [100, 100000, "Fastest shutter",       "1/", " s"],
+    isomax: [50, 1e6,     "Highest ISO",           "", ""],
+    isocap: [50, 1e6,     "Max ISO to use",        "", ""],
+    isomin: [25, 1e6,     "Lowest ISO",            "", ""],
+    mi:     [0.01, 60,    "Min. capture interval", "", " s"],
+  };
+  const OWN = ["mp", "feq", "sw", "sh"];                  // when empty these already have their own "to enter" step
+  function specIssues() {
+    if (sel.value !== "custom") return [];
+    const out = [], num = id => parseFloat($(id).value);
+    Object.entries(SPEC).forEach(([id, [lo, hi, name, pre, post]]) => {
+      const raw = $(id).value.trim(), v = num(id);
+      if (raw === "" || !isFinite(v)) { if (id !== "isocap") out.push({ id, own: OWN.includes(id), msg: OWN.includes(id) ? "" : `${name} is empty.` }); return; }
+      if (v < lo || v > hi) out.push({ id, own: OWN.includes(id) && !(v > 0), msg: `${name} must be between ${pre}${lo.toLocaleString()} and ${pre}${hi.toLocaleString()}${post}.` });
+    });
+    const bad = id => out.some(i => i.id === id);
+    if (!bad("fmax") && !bad("fmin") && num("fmin") < num("fmax")) {
+      out.push({ id: "fmax", msg: `Widest aperture must be f/${num("fmin")} or lower.` });
+      out.push({ id: "fmin", msg: `Narrowest aperture must be f/${num("fmax")} or higher.` });
+    }
+    if (!bad("isomin") && !bad("isomax") && num("isomin") > num("isomax")) {
+      out.push({ id: "isomin", msg: `Lowest ISO can’t be above ${num("isomax").toLocaleString()}.` });
+      out.push({ id: "isomax", msg: `Highest ISO can’t be below ${num("isomin").toLocaleString()}.` });
+    }
+    if (!bad("sw") && !bad("sh") && (num("sw") / num("sh") < 0.5 || num("sw") / num("sh") > 2))
+      ["sw", "sh"].forEach(id => out.push({ id, msg: `${num("sw")} × ${num("sh")} mm isn’t a camera sensor shape. Check width and height.` }));
+    return out;
+  }
+  // One short message under each offending field (linked with aria-describedby), plus aria-invalid
+  function specMsgs(issues) {
+    Object.keys(SPEC).forEach(id => {
+      const inp = $(id); let m = $("err-" + id);
+      if (!m) {
+        m = document.createElement("span"); m.id = "err-" + id; m.className = "fhint bad"; m.hidden = true;
+        inp.closest("label").appendChild(m); inp.setAttribute("aria-describedby", m.id);
+      }
+      const hit = issues.find(i => i.id === id && i.msg);
+      m.textContent = hit ? hit.msg : ""; m.hidden = !hit;
+      if (hit) inp.setAttribute("aria-invalid", "true"); else inp.removeAttribute("aria-invalid");
+    });
+  }
+  // The line under a custom camera on Quick: whatever the pilot cannot see there but the maths uses
+  function camAssume(issues) {
+    const el = $("cam-assume"), custom = sel.value === "custom";
+    el.hidden = !custom;
+    if (!custom) return;
+    const v = id => $(id).value.trim(), nb = "\u00a0", n = id => (+v(id)).toLocaleString();
+    $("cam-assume-t").textContent = issues.length
+      ? "Some of this camera’s other details need fixing."
+      : `Assumes ${+v("fmax") === +v("fmin") ? `f/${v("fmax")} fixed` : `f/${v("fmax")} to f/${v("fmin")}`}, a fastest shutter of 1/${n("smax")}${nb}s, ISO ${n("isomin")} to ${n("isomax")} and a ${v("mi")}${nb}s minimum gap between photos.`;
   }
   function applyPreset() {
     const p = preset();
@@ -1067,8 +1240,8 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
       $("isomin").value = p.isoMin || 100;
       $("stype").value = p.electronic ? "rolling" : p.global ? "global" : "mechanical";
       if (!p.lenses) { $("fmax").value = p.fmax; $("fmin").value = p.fmin; }
-      syncFormat();
     }
+    syncFormat();
     ["fmt", "sw", "sh", "fmax", "fmin", "smax", "isomax", "isomin", "stype", "mi"].forEach(id => $(id).disabled = locked || none);
     fillIsos();
     $("mp-l").hidden = $("feq-l").hidden = locked || none;
@@ -1088,18 +1261,18 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     applyLens();
     profUI();
     $("wrap").classList.toggle("cam-locked", !!locked || none);   // phones hide fixed specs
-    $("camhint").textContent = none ? "Choose the drone or payload you're flying." : locked
+    $("camhint").textContent = none ? "Choose the drone or payload you’re flying." : locked
       ? p.saved
         ? "Saved profile: specs are locked. To change them, choose Custom camera, enter the new specs and save a new profile."
         : (p.electronic
         ? "This drone has an electronic (rolling) shutter only, so fast flight skews images. Specs are fixed to its main camera; choose Custom camera to enter your own."
-        : "Specs are fixed to this camera's main sensor. Choose Custom camera to enter your own.")
-      : "Enter the 35 mm-equivalent focal length from your camera's spec sheet. Sensor size is on the Advanced tab.";
+        : "Specs are fixed to this camera’s main sensor. Choose Custom camera to enter your own.")
+      : "Resolution, 35 mm-equivalent focal length and sensor size are on your camera’s spec sheet.";
   }
   function setMode(m) {
     $("wrap").dataset.mode = m;
-    $("t-quick").setAttribute("aria-selected", m === "quick");
-    $("t-adv").setAttribute("aria-selected", m === "advanced");
+    $("t-quick").setAttribute("aria-pressed", m === "quick");
+    $("t-adv").setAttribute("aria-pressed", m === "advanced");
     try { localStorage.setItem("smc-mode", m); } catch (e) {}
   }
   // Flight sliders: [min, max, step] per unit system, and how each value is labelled
@@ -1134,6 +1307,11 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     });
   }
   const lastGood = {};
+  // Notes under the number boxes: what was changed and why (they clear on the next edit, unit change or reset)
+  const flightVal = (id, x) => { const u = UNIT[id][imp() ? 1 : 0]; return `${(+x).toLocaleString(undefined, { maximumFractionDigits: 2 })}${u === "%" ? "%" : "\u00a0" + u}`; };
+  const flightNote = (id, msg) => { const n = $(id + "-note"); if (n) n.textContent = msg || ""; };
+  const clearFlightNotes = () => Object.keys(FLIGHT).forEach(id => { flightNote(id, ""); $(id).setAttribute("aria-invalid", "false"); });
+  const outOfRange = id => { const v = parseFloat($(id).value), [lo, hi] = LIMIT[id][state.units]; return isFinite(v) && (v < lo || v > hi); };
   function labelFlight() {
     Object.keys(FLIGHT).forEach(id => {
       const v = parseFloat($(id).value);
@@ -1148,7 +1326,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     const next = { alt: conv(parseFloat($("alt").value), FT, 0), spd: conv(parseFloat($("spd").value), MPH, 1),
       area: round(toImp ? +$("area").value * HA_AC : +$("area").value / HA_AC, 0) };
     state.units = u;
-    setFlightRanges();
+    setFlightRanges(); clearFlightNotes();
     Object.entries(next).forEach(([id, v]) => $(id).value = v);
     $("u-m").setAttribute("aria-pressed", !toImp); $("u-i").setAttribute("aria-pressed", toImp);
     document.querySelectorAll("[data-u]").forEach(el => {
@@ -1161,6 +1339,9 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
   const imp = () => state.units === "imperial";
   const len = (m, d = 1) => !isFinite(m) ? "∞" : imp() ? `${fmt(m / FT, d)} ft` : `${fmt(m, d)} m`;
   const spdS = (ms, d = 1) => imp() ? `${fmt(ms / MPH, d)} mph` : `${fmt(ms, d)} m/s`;
+  // A speed ceiling is shown rounded down, so flying at the figure shown is always inside the limit
+  const floorTo = (x, d = 1) => Math.floor(x * 10 ** d + 1e-6) / 10 ** d;
+  const spdMax = (ms, d = 1) => imp() ? `${fmt(floorTo(ms / MPH, d), d)} mph` : `${fmt(floorTo(ms, d), d)} m/s`;
   const gsdS = m => imp() ? [fmt(m / FT * 12, 2), "in/px"] : [fmt(m * 100, 2), "cm/px"];
   const areaS = (m2, d = 1) => imp() ? `${fmt(m2 / 10000 * HA_AC, d)} ac` : `${fmt(m2 / 10000, d)} ha`;
   const shutterS = t => t >= 1 ? `${fmt(t, 1)} s` : `1/${Math.round(1 / t).toLocaleString()} s`;
@@ -1188,7 +1369,8 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
 
   // ---- What still needs entering. [button text, short name, field]
   const PHONE = "(max-width: 700px), (pointer: coarse) and (max-height: 500px)";   // same test as the phone styles
-  const meterOnly = () => matchMedia(PHONE).matches;   // phones: light from the camera meter only
+  const TOUCH = "(max-width: 700px), (pointer: coarse)";   // field devices: phones, touch tablets and controllers
+  const meterOnly = () => matchMedia(TOUCH).matches;   // field devices: light from the camera meter only; computers keep the preset slider
   const NEED = {
     light: ["Measure the light", "light", () => [...document.querySelectorAll(".lmeter .lmbtn")].find(b => b.offsetParent) || $("lread")],
     mission: ["Choose the mission", "mission", () => document.querySelector(".mis-pick button")],
@@ -1196,6 +1378,8 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     lens: ["Choose the lens", "lens", () => $("lens")],
     mp: ["Enter the resolution", "resolution", () => $("mp")],
     feq: ["Enter the focal length", "focal length", () => $("feq")],
+    sensor: ["Choose the sensor size", "sensor size", () => fmtSel.value === "custom" ? (hasNum("sw") ? $("sh") : $("sw")) : fmtSel],
+    specs: ["Fix the camera details", "camera details", () => { const i = specIssues().find(x => !x.own); return i ? $(i.id) : $("fmt"); }],
     alt: ["Enter the altitude", "altitude", () => $("alt")],
     spd: ["Enter the flight speed", "speed", () => $("spd")],
   };
@@ -1208,7 +1392,12 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     if (!state.mission) out.push("mission");
     if (!sel.value) out.push("preset");
     else if (p && p.lenses && !curLens()) out.push("lens");
-    else if (sel.value === "custom") { if (!hasNum("mp")) out.push("mp"); if (!hasNum("feq")) out.push("feq"); }
+    else if (sel.value === "custom") {
+      if (!hasNum("mp")) out.push("mp");
+      if (!hasNum("feq")) out.push("feq");
+      if (!(hasNum("sw") && hasNum("sh"))) out.push("sensor");               // no assumed sensor: it is the pilot’s to choose
+      if (specIssues().some(i => !i.own)) out.push("specs");
+    }
     if (!hasNum("alt")) out.push("alt");
     if (!hasNum("spd")) out.push("spd");
     return out;
@@ -1216,6 +1405,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
   function goNeed(k) {
     const el = NEED[k] && NEED[k][2]();
     if (!el) return;
+    if (!el.offsetParent && el.closest(".adv")) setMode("advanced");           // e.g. a camera detail that Quick does not show
     const sec = el.closest("section.panel");
     if (sec && sec.classList.contains("collapsed")) sec.querySelector("h2").click();
     if (el.scrollIntoView) el.scrollIntoView({ block: "center" });
@@ -1226,8 +1416,9 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     $("wrap").classList.toggle("unready", wait);
     $("fs").classList.toggle("unready", wait);
     const box = { light: $("lread"), mission: document.querySelector(".mis-pick"), preset: sel.closest(".in"), lens: $("lens").closest(".in"),
-      mp: $("mp").closest(".in"), feq: $("feq").closest(".in"), alt: $("alt").closest(".numv"), spd: $("spd").closest(".numv") };
+      mp: $("mp").closest(".in"), feq: $("feq").closest(".in"), sensor: fmtSel.closest(".in"), alt: $("alt").closest(".numv"), spd: $("spd").closest(".numv") };
     Object.entries(box).forEach(([k, el]) => el && el.classList.toggle("need", miss.includes(k)));
+    ["sw", "sh"].forEach(id => $(id).closest(".in").classList.toggle("need", miss.includes("sensor") && fmtSel.value === "custom" && !hasNum(id)));
     sel.classList.toggle("empty", !sel.value); $("lens").classList.toggle("empty", !$("lens").value);
     ["alt", "spd"].forEach(id => $(id + "-r").closest(".slider").classList.toggle("unset", !hasNum(id)));
     $("camwait").hidden = !wait;
@@ -1238,23 +1429,37 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     if (ready) firstT = setTimeout(firstPick, 700);        // wait for typing to settle, then pick camera settings
     $("vhead").className = "vhead wait";
     $("vword").textContent = "Set up";
-    $("vtext").textContent = ready ? "Working out the camera settings…" : `Enter ${n === 1 ? "1 more detail" : `${n} more details`} to get the camera settings.`;
+    $("vtext").textContent = ready ? "Working out the camera settings…"
+      : n === 1 && miss[0] === "specs" ? "A camera detail is out of range. Fix it to get the camera settings."
+      : `Enter ${n === 1 ? "1 more detail" : `${n} more details`} to get the camera settings.`;
     $("status").innerHTML = ready ? "" : `<div class="needs">${miss.map(k => `<button type="button" class="needbtn" data-need="${k}">${NEED[k][0]}</button>`).join("")}</div>`;
     $("vrec").hidden = true;
     $("fs-go").className = "fs-go wait"; $("fs-go").textContent = "Set up";
     const list = miss.map(k => NEED[k][1]);
     $("fs-need").textContent = ready ? "Working out settings…" : n === 1 ? NEED[miss[0]][0] : list.join(", ").replace(/^./, c => c.toUpperCase());
     $("fs").setAttribute("aria-label", ready ? "Working out the camera settings" : `Set up: ${n} to enter. Go to the ${list[0]}.`);
-    sum("sum-check", ready ? "Set up · working out" : `Set up · ${n} to enter`, "warn");
+    sum("sum-check", ready ? "Set up: working out" : `Set up: ${n} to enter`, "warn");
     sum("sum-mission", state.mission ? M().name : "Choose the mission", state.mission ? null : "warn");
     const p = preset(), nm = !sel.value ? "" : p ? (p.short || p.name.replace(/^DJI (Zenmuse )?/, "")) + (p.lenses && curLens() ? ` ${curLens().mm} mm` : "") : "Custom";
     const cm = miss.filter(k => k !== "mission" && k !== "light").map(k => NEED[k][1]);
     const ct = cm.length ? `${cm.join(", ")} to enter` : "";
-    sum("sum-cam", nm ? nm + (ct ? " · " + ct : "") : ct.charAt(0).toUpperCase() + ct.slice(1), cm.length ? "warn" : null);
+    sum("sum-cam", nm ? nm + (ct ? ": " + ct : "") : ct.charAt(0).toUpperCase() + ct.slice(1), cm.length ? "warn" : null);
     const m = M(), aFor = state.mission && m.altFor && p && m.altFor[kindOf(p)];
     $("althint").className = $("spdhint").className = "fhint";
     $("althint").textContent = hasNum("alt") ? "" : aFor ? `${m.name}: about ${len(aFor, 0)} with this camera` : state.mission && m.altMin ? `${m.name}: ${len(altFloor(), 0)} AGL or higher` : "";
     $("spdhint").textContent = "";
+  }
+  // Every entry has been checked before this point, so this should never run. If a value still can't be used, say so
+  // rather than leave the previous verdict on screen.
+  function cantCalc() {
+    last = null;
+    $("wrap").classList.add("unready"); $("fs").classList.add("unready");
+    $("vhead").className = "vhead wait"; $("vword").textContent = "Check details";
+    $("vtext").textContent = "A camera or flight detail can’t be used. Check the numbers you entered.";
+    $("status").innerHTML = ""; $("vrec").hidden = true;
+    $("fs-go").className = "fs-go wait"; $("fs-go").textContent = "Check";
+    $("fs-need").textContent = "Check the details you entered";
+    sum("sum-check", "Check details", "warn");
   }
   // First time every input is in: pick aperture, shutter and ISO. The pilot's speed is never changed here;
   // if blur needs a slower speed, Flight check says so and recommends it.
@@ -1301,7 +1506,30 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     $("vfix").hidden = !chg.length;
   }
 
-  function calc() {
+  // A number never wraps away from its unit ("2 s" can't orphan the "s")
+  const NB_UNIT = /(\d) (?=(?:m\/s|mph|cm\/px|in\/px|px|mm|ft|ha|ac|MP|min|h|GB|km|s|m)(?![\w\/]))/g, NB_LABEL = /\b(ISO|EV) (?=\d)/g;
+  function nbspify(root) {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      const t = n.nodeValue;
+      if (t.length < 3 || !/\d|ISO|EV/.test(t)) continue;
+      const u = t.replace(NB_UNIT, "$1\u00a0").replace(NB_LABEL, "$1\u00a0");
+      if (u !== t) n.nodeValue = u;
+    }
+  }
+  // The cards stay silent while a slider moves; the verdict is announced once, after the pilot pauses
+  let srLast = null, srT = 0;
+  function srSay(t) { const el = $("sr-status"); el.textContent = ""; setTimeout(() => { el.textContent = t; }, 60); }
+  function srVerdict() {
+    clearTimeout(srT);
+    srT = setTimeout(() => {
+      const t = `${$("vword").textContent}. ${$("vtext").textContent}`.replace(/\s+/g, " ").trim();
+      if (srLast === null) { srLast = t; return; }            // the first render isn’t news
+      if (t !== srLast) { srLast = t; srSay("Flight check: " + t); }
+    }, 1200);
+  }
+  function calc() { calcInner(); nbspify($("wrap")); srVerdict(); }
+  function calcInner() {
     const p = preset();
     const sw = +$("sw").value, sh = +$("sh").value, diag = Math.hypot(sw, sh);
     const mp = p ? p.mp : +$("mp").value;
@@ -1323,13 +1551,15 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     $("lr-ev").textContent = noRead ? "EV —" : `EV ${measuredEv !== null ? fmt(measuredEv, 1) : lp.ev}`;
     $("lr-name").textContent = noRead ? "Not measured yet" : measuredEv !== null ? `Near ${lp.name.toLowerCase()}` : lp.name;
     const lensOk = !(p && p.lenses) || !!curLens();
-    if (p) $("camsum").innerHTML = `<b>${mp} MP${lensOk ? ` @ ${eq} mm` : ""}</b>${infoBtn("camsum", "resolution and focal length")}<span>${lensOk ? `35 mm equivalent · ${+$("fmin").value === fmax ? `f/${fmax} fixed` : `f/${fmax}–f/${$("fmin").value}`} · ` : "Choose the lens fitted · "}${p.electronic ? "electronic shutter" : p.global ? "global shutter" : "mechanical"} to 1/${p.smax.toLocaleString()} s · ISO ${isoList[0].toLocaleString()}–${p.isoMax.toLocaleString()}</span>`;
+    if (p) $("camsum").innerHTML = `<b>${mp} MP${lensOk ? ` @ ${eq} mm` : ""}</b>${infoBtn("camsum", "resolution and focal length")}<span>${lensOk ? `35 mm equivalent, ${+$("fmin").value === fmax ? `f/${fmax} fixed` : `f/${fmax} to f/${$("fmin").value}`}, ` : "Choose the lens fitted: "}${p.electronic ? "electronic shutter" : p.global ? "global shutter" : "mechanical shutter"} to 1/${p.smax.toLocaleString()} s, ISO ${isoList[0].toLocaleString()} to ${p.isoMax.toLocaleString()}</span>`;
     // Nothing is pre-filled: results wait until the mission, drone (and lens), altitude and speed are all entered
     const miss = missing(), okIn = !miss.length;
     if (okIn && wasReady === false && !restoring) state.needRec = true;    // just completed: pick camera settings
     if (!okIn) state.needRec = false;
     wasReady = okIn;
     readyUI(miss);
+    const specBad = specIssues();
+    specMsgs(specBad); camAssume(specBad.filter(i => !i.own));
     sessSave(okIn && !state.needRec);
     if (!okIn || state.needRec) { last = null; return; }
     const altIn = +$("alt").value, spdIn = +$("spd").value, areaIn = +$("area").value;
@@ -1338,7 +1568,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     const areaM2 = (imp() ? areaIn / HA_AC : areaIn) * 10000;
     const fo = +$("fo").value / 100, so = +$("so").value / 100, bl = +$("bl").value;
     const longAcross = $("orient").value === "across";
-    if (!(sw > 0 && sh > 0 && mp > 0 && f > 0 && alt > 0 && v > 0 && ss > 0 && N > 0)) return;
+    if (!(sw > 0 && sh > 0 && mp > 0 && f > 0 && alt > 0 && v > 0 && ss > 0 && N > 0)) return cantCalc();
 
 
     const aspect = sw / sh;
@@ -1369,6 +1599,10 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     const slowestShutter = bl * gsd / v;
     const msBlur = ms ? v * msT / msGsd : 0, maxSpdMs = ms ? bl * msGsd / msT : Infinity;
     const maxSpd = Math.min(maxSpdInterval, maxSpdBlur, maxSpdMs);
+    // One "fly at" figure: the tightest of blur, the camera's photo gap and multispectral blur, named
+    const limitBy = maxSpd === maxSpdInterval ? "interval" : maxSpd === maxSpdMs ? "msblur" : "blur";
+    const gapTxt = `${ms && ms.mi >= mi ? "the multispectral camera’s " : "the camera’s "}${miE} s minimum gap between photos`;
+    const spdWhy = limitBy === "interval" ? gapTxt : limitBy === "msblur" ? "multispectral blur" : "the blur limit";
     const rate = lineSpacing * v;
     const photosPerHa = 10000 / (photoSpacing * lineSpacing);
     const flightS = areaM2 / rate * 1.2;
@@ -1385,18 +1619,24 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     if (lvl === "good") {
       guard.innerHTML = `<div class="gh">Motion blur safe <span>${fmt(blurPx, 2)} / ${bl} px</span></div>
         <p class="cause">${cause}</p>
-        <p>Stays safe up to <b>${spdS(maxSpdBlur)}</b> at this altitude, or down to <b>${len(minAltBlur, 0)}</b> AGL at this speed.</p>`;
+        <p>Blur is fine at this speed. Blur alone allows up to <b>${spdMax(maxSpdBlur)}</b> at this altitude, or heights down to <b>${len(minAltBlur, 0)}</b> AGL at this speed.</p>${maxSpd < maxSpdBlur - 1e-9 ? `
+        <p>Fly at <b>${spdMax(maxSpd)}</b> or less overall: ${spdWhy}.</p>` : ""}`;
     } else {
       const fixes = [
-        `Slow to <b>${spdS(maxSpdBlur)}</b> or less`,
+        `Slow to <b>${spdMax(maxSpdBlur)}</b> or less`,
         1 / slowestShutter <= shutterCap(N)
           ? `Use a shutter of <b>${shutterS(slowestShutter)}</b> or faster`
           : null,
         `Climb to <b>${len(minAltBlur, 0)}</b> AGL or higher${minAltBlur > 121.92 ? " (above the 120 m / 400 ft limit)" : ""}`,
       ].filter(Boolean);
-      if (p && p.lenses) {
-        const ok = p.lenses.filter(l => l.mm < f && v * t / (alt * pitch / l.mm) <= bl);
-        if (ok.length) fixes.push(`Fit the <b>${ok[ok.length - 1].mm} mm</b> lens`);
+      // A wider lens cuts blur but coarsens the GSD: only lenses this mission allows, and never for finest-GSD work
+      if (p && p.lenses && !M().finest) {
+        const keep = M().lenses && M().lenses[kindOf(p)];
+        const ok = p.lenses.filter(l => (!keep || keep.includes(l.mm)) && l.mm < f && v * t / (alt * pitch / l.mm) <= bl).sort((a, b) => b.mm - a.mm);
+        if (ok.length) {
+          const [lg, lgU] = gsdS(alt * pitch / ok[0].mm);
+          fixes.push(`Fit the <b>${ok[0].mm} mm</b> lens (coarser GSD: ${lg} ${lgU} instead of ${gNow} ${gNowU})`);
+        }
       }
       guard.innerHTML = `<div class="gh">${lvl === "bad" ? "No-go: motion blur" : "Motion blur warning"} <span>${fmt(blurPx, 2)} / ${bl} px</span></div>
         <p>${cause}</p>
@@ -1426,15 +1666,16 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
       $("althint").textContent = `Blur-safe at ${len(minAltBlur, 0)} or higher`;
       $("althint").className = "fhint" + (alt < minAltBlur ? " bad" : "");
     }
-    $("spdhint").textContent = `Blur-safe up to ${spdS(maxSpdBlur)}`;
-    $("spdhint").className = "fhint" + (v > maxSpdBlur ? " bad" : "");
+    $("spdhint").textContent = limitBy === "blur" ? `Fly at ${spdMax(maxSpd)} or less, the blur limit`
+      : `Fly at ${spdMax(maxSpd)} or less: ${spdWhy} (blur alone allows ${spdMax(maxSpdBlur)})`;
+    $("spdhint").className = "fhint" + (v > maxSpd + 1e-9 ? " bad" : "");
 
     // ---- Sharpness
     const cam = { blurPx, pitch, fmax, f, alt, ab: p && kindOf(p) === "phaseone" ? 0.5 : 1.2 };
     const sh0 = sharpness(N, cam);
     const exposable = apList.filter(n => isoFor(n, ss, L) <= isoLimit() * 1.12);
     const best = (exposable.length ? exposable : [apList[0]]).map(n => sharpness(n, cam)).reduce((a, b) => b.total < a.total ? b : a);
-    last = { cam, gsd, v, bl, maxSpdInterval, alt, L };
+    last = { cam, gsd, v, bl, maxSpdInterval, alt, L, miE };
 
     // ---- Exposure
     const under = underBy(N, ss, iso, L), need = isoFor(N, ss, L);
@@ -1474,7 +1715,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     $("fs-l").style.background = `var(--${st.key})`; $("fs-l").style.color = `var(--${st.key}-fg)`;
     const weakSide = sh0.lensScore <= sh0.motionScore ? "lens" : "motion";
     $("pair").innerHTML = [["Lens sharpness", sh0.lensScore, "lens"], ["Motion sharpness", sh0.motionScore, "motion"]].map(([k, sc, id]) =>
-      `<span class="${id === weakSide ? "weak" : ""}">${k}</span><div class="bar"><i style="width:${sc}%;background:var(--${stageOf(sc).key})"></i></div><span class="val">${sc}%</span>`).join("");
+      `<span class="${id === weakSide ? "weak" : ""}">${k}</span><div class="bar"><i style="transform:scaleX(${sc / 100});background:var(--${stageOf(sc).key})"></i></div><span class="val">${sc}%</span>`).join("");
     const parts = [
       ["Motion", sh0.motion, "Slow down or use a faster shutter."],
       ["Lens edges", sh0.lens, "Stop down (higher f-number) for sharper edges."],
@@ -1482,7 +1723,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     ];
     const worst = parts.reduce((a, b) => b[1] > a[1] ? b : a);
     $("contrib").innerHTML = parts.map(([k, x]) =>
-      `<span class="${k === worst[0] ? "top" : ""}">${k}</span><div class="bar"><i style="width:${Math.min(100, x / 2 * 100)}%;background:var(--${stageOf(toScore(x)).key})"></i></div><span class="val">${fmt(x, 2)} px</span>`).join("");
+      `<span class="${k === worst[0] ? "top" : ""}">${k}</span><div class="bar"><i style="transform:scaleX(${Math.min(1, x / 2)});background:var(--${stageOf(toScore(x)).key})"></i></div><span class="val">${fmt(x, 2)} px</span>`).join("");
     const tips = [`Total edge blur about <b>${fmt(sh0.total, 2)} px</b>. Biggest factor: ${worst[0].toLowerCase()}. ${worst[2]}`];
     if (best.N !== N && best.score > sh0.score)
       tips.push(`Sharpest aperture that still exposes correctly at ${shutterS(t)} and up to ISO ${isoLimit().toLocaleString()}: <b>f/${best.N}</b> (${best.score}%).`);
@@ -1503,25 +1744,29 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
 
     // ---- Status pills
     const checks = [];
-    checks.push(blurPx <= bl ? ["good", `Blur ${fmt(blurPx, 2)} px — within limit`]
-      : blurPx <= bl * 2 ? ["warn", `Blur ${fmt(blurPx, 2)} px — over ${bl} px limit`]
-      : ["bad", `Blur ${fmt(blurPx, 2)} px — NO-GO`]);
+    checks.push(blurPx <= bl ? ["good", `Blur ${fmt(blurPx, 2)} px: within limit`]
+      : blurPx <= bl * 2 ? ["warn", `Blur ${fmt(blurPx, 2)} px: over the ${bl} px limit`]
+      : ["bad", `Blur ${fmt(blurPx, 2)} px: well over the ${bl} px limit`]);
     checks.push([st.key === "s5" || st.key === "s4" ? "good" : st.key === "s3" ? "warn" : "bad", `Sharpness ${st.label.toLowerCase()} (${sh0.score}%)`, st.key === "s3" ? "soft" : ""]);
     checks.push([expLvl, expMsg]);
-    if (capM) { if (iso > capM) checks.push(["bad", `ISO ${iso.toLocaleString()} — over the ${capM.toLocaleString()} limit`]); }
-    else if (iso >= 800) checks.push([iso > 1600 ? "bad" : "warn", `ISO ${iso.toLocaleString()} — visible grain`]);
-    if (ms) checks.push(msBlur <= bl ? ["good", `Multispectral blur ${fmt(msBlur, 2)} px — within limit`]
-      : ["bad", `Multispectral blur ${fmt(msBlur, 2)} px — over ${bl} px`]);
-    checks.push(interval >= miE ? ["good", `Trigger every ${fmt(interval, 2)} s — ${ms ? "both cameras keep" : "camera keeps"} up`]
-      : ["bad", `Needs ${fmt(interval, 2)} s interval — ${ms ? "multispectral" : "camera"} min is ${miE} s`]);
+    if (capM) { if (iso > capM) checks.push(["bad", `ISO ${iso.toLocaleString()}: over the ${capM.toLocaleString()} limit`]); }
+    else if (iso >= 800) checks.push([iso > 1600 ? "bad" : "warn", `ISO ${iso.toLocaleString()}: visible grain`]);
+    if (ms) checks.push(msBlur <= bl ? ["good", `Multispectral blur ${fmt(msBlur, 2)} px: within limit`]
+      : ["bad", `Multispectral blur ${fmt(msBlur, 2)} px: over the ${bl} px limit`]);
+    checks.push(interval >= miE ? ["good", `Trigger every ${fmt(interval, 2)} s: ${ms ? "both cameras keep" : "camera keeps"} up`]
+      : ["bad", `Needs ${fmt(interval, 2)} s interval: ${ms ? "multispectral" : "camera"} min is ${miE} s`]);
     const floor = altFloor();
     if (floor && alt < floor - 0.01) checks.push(["warn", `Below the ${len(floor, 0)} ${mName} minimum`]);
     if (alt > 121.92) checks.push(["warn", `Altitude above 120 m / 400 ft AGL`]);
+    // Legal but implausible entries: a caution to look again, never a block (Recommend can't fix these)
+    if (v < 1) checks.push(["warn", `Speed ${spdS(v)}: unusually slow, check it`, "input"]);
+    if (fo < 0.6) checks.push(["warn", `Front overlap ${Math.round(fo * 100)}%: too low to stitch reliably`, "input"]);
+    if (so < 0.4) checks.push(["warn", `Side overlap ${Math.round(so * 100)}%: too low to stitch reliably`, "input"]);
     const rolling = p ? !!p.electronic : $("stype").value === "rolling";
-    if (rolling) checks.push(["warn", "Electronic shutter — rolling-shutter distortion"]);
+    if (rolling) checks.push(["warn", "Electronic shutter: rolling-shutter distortion"]);
     // Light that is getting old is a field risk on long missions: nudge a re-measure
     if (measuredEv !== null && lightAt && Date.now() - lightAt >= LIGHT_STALE_MIN * 60000)
-      checks.push(["warn", `Light measured ${Math.floor((Date.now() - lightAt) / 60000)} min ago — re-measure`, "light"]);
+      checks.push(["warn", `Light measured ${Math.floor((Date.now() - lightAt) / 60000)} min ago: re-measure`, "light"]);
     const rank = { bad: 0, warn: 1, good: 2 };
     const rk = c => c[0] === "warn" && c[2] === "soft" ? 1.5 : rank[c[0]];   // real problems before soft notes
     checks.sort((a, b) => rk(a) - rk(b));
@@ -1536,24 +1781,24 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     $("vword").textContent = vWord;
     $("vtext").textContent = vMsg;
     // Fix settings re-runs the recommendation; it can't fix altitude rules, rolling shutter or old light
-    const fixable = checks.some(c => c[0] !== "good" && c[2] !== "soft" && !/minimum|120 m|Electronic shutter|re-measure/.test(c[1]));
+    const fixable = checks.some(c => c[0] !== "good" && c[2] !== "soft" && c[2] !== "input" && !/minimum|120 m|Electronic shutter|re-measure/.test(c[1]));
     // Not Go and a setting can help: Flight check shows the recommended settings (worked out after this render)
     const wantPreview = vlv !== "good" && fixable && !previewing && !inRec;
     state.speedIssue = blurPx > bl || (ms && msBlur > bl) || interval < miE;   // only then may Recommended change the speed
     if (vlv === "good" || !fixable) $("vrec").hidden = true;
     $("fs-go").className = "fs-go " + vlv; $("fs-go").textContent = vWord;
-    sum("sum-check", `${vWord} · ${vlv === "good" ? "inside every limit" : vlv === "warn" ? `${nWarn} to check` : `${nBad} to fix`}`, vlv);
-    sum("sum-sharp", `${sh0.score}% · ${st.label.toLowerCase()}`);
-    sum("sum-pilot", `f/${N} · 1/${ss.toLocaleString()} s · ISO ${iso.toLocaleString()} · ${spdS(v)}`);
+    sum("sum-check", `${vWord}: ${vlv === "good" ? "inside every limit" : vlv === "warn" ? `${nWarn} to check` : `${nBad} to fix`}`, vlv);
+    sum("sum-sharp", `${st.label} (${sh0.score}%)`);
+    sum("sum-pilot", `f/${N}, 1/${ss.toLocaleString()} s, ISO ${iso.toLocaleString()}, ${spdS(v)}`);
     sum("sum-mission", M().name);
-    sum("sum-cam", `${p ? (p.short || p.name.replace(/^DJI (Zenmuse )?/, "")) : "Custom"}${p && p.lenses ? ` ${+$("lens").value} mm` : ""} · ${gNow} ${gNowU} at ${len(alt, 0)}`);
+    sum("sum-cam", `${p ? (p.short || p.name.replace(/^DJI (Zenmuse )?/, "")) : "Custom"}${p && p.lenses ? ` ${+$("lens").value} mm` : ""}, ${gNow} ${gNowU} at ${len(alt, 0)}`);
 
     // ---- Headline numbers
     $("big").innerHTML = [
       ["GSD", `${gNow}<small>${gNowU}</small>`, `footprint ${len(across, 0)} × ${len(along, 0)}`],
       ["Motion blur", `${fmt(blurPx, 2)}<small>px</small>`, `at ${shutterS(t)}`],
       ["Trigger interval", `${fmt(interval, 2)}<small>s</small>`, `every ${len(photoSpacing)}`],
-      ["Max safe speed", `${imp() ? fmt(maxSpd / MPH, 1) : fmt(maxSpd, 1)}<small>${imp() ? "mph" : "m/s"}</small>`, maxSpd === maxSpdInterval ? "limited by interval" : maxSpd === maxSpdMs ? "limited by multispectral blur" : "limited by blur"],
+      ["Max safe speed", `${fmt(floorTo(imp() ? maxSpd / MPH : maxSpd), 1)}<small>${imp() ? "mph" : "m/s"}</small>`, limitBy === "interval" ? "limited by interval" : limitBy === "msblur" ? "limited by multispectral blur" : "limited by blur"],
     ].map(([k, v2, s2]) => `<div><div class="k">${k}</div><div class="v">${v2}</div><div class="s">${s2}</div></div>`).join("");
 
     // ---- DJI Pilot 2 settings (Mapping mission), from the current calculator values
@@ -1565,9 +1810,9 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     if (ms && msBlur > bl) warnings.push("multispectral blur");
     if (!["s5", "s4", "s3"].includes(st.key)) warnings.push("sharpness");     // same line as Flight check: "fair" is flyable
     $("pilotwarn").hidden = !warnings.length;
-    $("pilotwarn").textContent = warnings.length ? `Fix ${warnings.join(", ")} before entering these settings: see Recommended settings in Flight check.` : "";
+    $("pilotwarn").textContent = warnings.length ? `Fix ${warnings.length > 1 ? `${warnings.slice(0, -1).join(", ")} and ${warnings[warnings.length - 1]}` : warnings[0]} before entering these settings. See Recommended settings in Flight check.` : "";
     const lensObj = curLens();
-    // Rows: [setting, value, note, show] — show: "both", "adv" (Advanced only) or "quick" (Quick only)
+    // Rows: [setting, value, note, show]. show is "both", "adv" (Advanced only) or "quick" (Quick only)
     const pilotRoute = [
       ["Mission type", "Mapping (2D, ortho)", "", "adv"],
       ["Payload", p ? `${p.payload}${lensObj ? `, ${lensObj.mm} mm lens` : ""}` : "Custom camera", "", p && p.lenses ? "both" : "adv"],
@@ -1603,7 +1848,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     $("pilotnote").textContent = p && p.saved
       ? `Saved profile: enter these values in the flight app you use with the ${p.name}.`
       : p && p.app
-      ? `DJI Pilot 2 doesn't support the ${p.name}; it flies with ${p.app}. Plan the grid with a mapping app that supports this drone and enter these values there.`
+      ? `DJI Pilot 2 doesn’t support the ${p.name}; it flies with ${p.app}. Plan the grid with a mapping app that supports this drone and enter these values there.`
       : p
       ? "Labels follow DJI Pilot 2's Mapping mission screens; menu names can differ slightly between firmware versions."
       : "Custom camera: use these as reference values if your app has equivalent settings.";
@@ -1613,7 +1858,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     const tone = (x, a, b) => x <= a ? "var(--good)" : x <= b ? "var(--warn)" : "var(--bad)";
     $("blurv").innerHTML = `${fmt(blurPx, 2)}<small>px</small>`;
     $("blurs").textContent = `${len(v * t, 3)} ground travel at ${shutterS(t)}`;
-    $("blurbar").style.width = Math.min(100, blurPx / 2 * 100) + "%";
+    $("blurbar").style.transform = `scaleX(${Math.min(1, blurPx / 2)})`;
     $("blurbar").style.background = tone(blurPx, bl, bl * 2);
 
     $("geo").innerHTML = [
@@ -1628,11 +1873,11 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     ].join("");
     $("lim").innerHTML = [
       row("Slowest shutter for blur limit", shutterS(slowestShutter)),
-      row("Max speed — blur", spdS(maxSpdBlur)),
-      row("Max speed — capture interval", spdS(maxSpdInterval)),
+      row("Max speed by blur", spdMax(maxSpdBlur)),
+      row("Max speed by capture interval", spdMax(maxSpdInterval)),
       row("Coverage rate", imp() ? `${fmt(rate * 3600 / 10000 * HA_AC, 0)} ac/h` : `${fmt(rate * 3600 / 10000, 0)} ha/h`, "straight lines, no turns"),
       row("Area flight time", timeS(flightS), `${areaS(areaM2, 0)} incl. 20% turns`),
-      row("Photos / data", `${photos.toLocaleString()} · ${fmt(dataGB, 1)} GB`, `${fmt(photosPerHa * (imp() ? 1 / HA_AC : 1), 1)} per ${imp() ? "acre" : "ha"}`),
+      row("Photos / data", `${photos.toLocaleString()} / ${fmt(dataGB, 1)} GB`, `${fmt(photosPerHa * (imp() ? 1 / HA_AC : 1), 1)} per ${imp() ? "acre" : "ha"}`),
     ].join("");
     $("assume").innerHTML = `Using ${Math.round(fo * 100)}/${Math.round(so * 100)}% overlap and a ${bl} px blur limit. <button type="button" data-go="advanced">Change in Advanced</button>`;
 
@@ -1651,7 +1896,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
         row("Site size", `${len(site.l, 0)} × ${len(site.w, 0)}`, site.note),
         row("Flight lines", `${lines}`, `${len(lineSpacing, 1)} apart, flown along the long side`),
         row("Photos", shots.toLocaleString(), `${shotsPerLine} per line`),
-        row("Trigger interval", `${fmt(interval, 1)} s`, `every ${len(photoSpacing, 1)}${interval < miE ? ` · faster than the camera's ${miE} s minimum` : ""}`),
+        row("Trigger interval", `${fmt(interval, 1)} s`, `every ${len(photoSpacing, 1)}${interval < miE ? `, faster than the camera’s ${miE} s minimum` : ""}`),
         row("Flight time", secs < 60 ? `${Math.round(secs)} s` : secs < 600 ? `${Math.floor(secs / 60)} min ${Math.round(secs % 60)} s` : timeS(secs), "photo lines and turns; excludes takeoff, transit and landing"),
         row("Distance flown", len(dist, 0)),
       ].join("");
@@ -1677,7 +1922,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
 
     // ---- Recommendations
     const adv = [];
-    if (interval < miE) adv.push(`At ${Math.round(fo * 100)}% front overlap the ${ms ? "multispectral camera (every " + miE + " s)" : "camera"} can't fire fast enough. Slow to ${spdS(maxSpdInterval)}, climb, or lower front overlap.`);
+    if (interval < miE) adv.push(`At ${Math.round(fo * 100)}% front overlap the ${ms ? "multispectral camera (every " + miE + " s)" : "camera"} can’t fire fast enough. Slow to ${spdMax(maxSpdInterval)}, climb, or lower front overlap.`);
     if (expLvl !== "good") adv.push(`${expMsg}. ${expFix}`);
     if (rolling) adv.push(`${p ? "The " + p.name : "This camera"} has no mechanical shutter. Its rolling shutter skews images as the drone moves, which reduces mapping accuracy. Fly slower than usual, and turn on rolling-shutter correction in your processing software (for example Pix4D, Agisoft Metashape or DJI Terra).`);
     if (capM && iso > capM) adv.push(`ISO ${iso.toLocaleString()} is over the ${mName} limit of ${capM.toLocaleString()}. Open the aperture, use a slower shutter within the blur limit, or wait for better light.`);
@@ -1685,7 +1930,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     if (sh0.score < 70) adv.push(`Sharpness is ${st.label.toLowerCase()}. ${worst[2]}`);
     if (N < 5.6 - 0.05 && apList.includes(5.6) && isoFor(5.6, ss, L) <= 400 * 1.12 && sharpness(5.6, cam).total < sh0.total)
       adv.push(`Stop down to f/5.6 for sharper edges; at ${shutterS(t)} it still exposes correctly in ${lightName} at ISO ${isoCeil(Math.max(isoList[0], isoFor(5.6, ss, L))).toLocaleString()}.`);
-    if (fo < 0.7 || so < 0.6) adv.push(`Overlap is on the low side for an orthomosaic. 75–80% front and 65–70% side is a common starting point; go higher over crops, vegetation or uniform surfaces.`);
+    if (fo < 0.7 || so < 0.6) adv.push(`Overlap is on the low side for an orthomosaic. 75 to 80% front and 65 to 70% side is a common starting point; go higher over crops, vegetation or uniform surfaces.`);
     if (alt > 121.92) adv.push(`Above 120 m / 400 ft AGL needs a waiver or authorisation in most jurisdictions.`);
     if (!adv.length && blurPx <= bl) adv.push(`Settings are inside all limits. You have ${fmt((1 - v / maxSpd) * 100, 0)}% speed headroom before the first limit.`);
     if (!adv.length) adv.push(`Fix the motion blur shown at the top before flying.`);
@@ -1695,10 +1940,10 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
       const [fg, fgU] = gsdS(finestAlt * pitch / f);
       adv.push(alt > finestAlt * 1.15
         ? `For finer weed detail you can fly as low as <b>${len(finestAlt, 1)}</b> (${fg} ${fgU}) at ${spdS(v)}, ${shutterS(t)} and f/${N} with blur and capture interval both OK. Check for obstacles first.`
-        : `You're at about the finest detail ${spdS(v)} and ${shutterS(t)} allow. Fly slower or use a faster shutter to go lower.`);
+        : `You’re at about the finest detail ${spdS(v)} and ${shutterS(t)} allow. Fly slower or use a faster shutter to go lower.`);
     }
     if (ms && msGain > 1.05) adv.push(`Low light for the multispectral cameras: they need about ${fmt(msGain, 1)}× gain at 1/30 s, which adds noise to NDVI. Fly in brighter light if you can.`);
-    if (ms) adv.push(`Keep the Mavic 3M's sunlight sensor (on top) clear. It records changes in light so NDVI stays comparable between flights.`);
+    if (ms) adv.push(`Keep the Mavic 3M’s sunlight sensor (on top) clear. It records changes in light so NDVI stays comparable between flights.`);
     $("advice").innerHTML = adv.map(a => `<li>${a}</li>`).join("");
     if (wantPreview) recPreview();
   }
@@ -1802,7 +2047,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     fillShutters();
     $("ss-r").value = ssList.indexOf(ss);
     $("iso-r").value = isoList.indexOf(iso);
-    if (slowed && !recKeep) $("spd").value = imp() ? round(v / MPH, 1) : v;   // first pick never changes the pilot's speed
+    if (slowed && !recKeep) $("spd").value = imp() ? round(v / MPH, 1) : v;   // first pick never changes the pilot’s speed
     calc();
     if (!previewing) state.picked = true;
     const lightName = curLight().name.toLowerCase();
@@ -1812,6 +2057,13 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     if (relaxed && (ap < prefApOf() - 0.05 || iso > PREF_ISO)) why.push(`Not enough light for f/${prefApOf()} at ISO ${PREF_ISO} or below, so ${[ap < prefApOf() - 0.05 ? "the aperture was opened" : "", iso > PREF_ISO ? "ISO was raised" : ""].filter(Boolean).join(" and ")}.`);
     if (slowed && recKeep && last.v / ss / last.gsd > bl + 1e-9) why.push(`To keep blur inside the limit at this height, fly at <b>${spdS(v)}</b> or slower.`);
     if (tooLow) why.push(`Even at the slowest speed, motion blur stays over the limit at this height. Fly at <b>${len(Math.ceil(altOk), 0)}</b> or higher.`);
+    // The speed change comes with its reason, so 8.0 next to a 10.0 blur limit is never a mystery
+    if (slowed && !recKeep && !tooLow) {
+      const vInt = last.maxSpdInterval, vBl = bl * last.gsd * ss;
+      why.push(vInt <= 0.8 * vBl + 1e-9
+        ? `The camera needs ${last.miE} s between photos, so ${spdMax(vInt)} is the most this overlap allows.`
+        : `Speed is held to 80% of the ${spdMax(vBl)} blur limit at 1/${ss.toLocaleString()} s, leaving a margin.`);
+    }
     state.recWhy = why;
     $("rectext").innerHTML = `Set for ${len(alt, 0)} in ${lightName}: <b>f/${ap}</b>, <b>1/${ss.toLocaleString()} s</b>, <b>ISO ${iso.toLocaleString()}</b>${slowed && !recKeep ? `, speed reduced to <b>${spdS(v)}</b>` : ""}.`
       + (why.length ? " " + why.join(" ") : "");
@@ -1838,27 +2090,27 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
 
   // ---- Quick-knowledge tips for camera terms
   const TIPS = {
-    alt: "<b>Altitude AGL</b> is the drone's height above ground level. <b>Higher</b> gives a coarser GSD (less detail per pixel) but each photo covers more ground, so fewer photos, fewer lines, a shorter flight and less motion blur. <b>Lower</b> gives finer detail but more photos and flight time. In Australia, standard operating conditions cap you at 120 m AGL unless CASA has approved otherwise.",
+    alt: "<b>Altitude AGL</b> is the drone’s height above ground level. <b>Higher</b> gives a coarser GSD (less detail per pixel) but each photo covers more ground, so fewer photos, fewer lines, a shorter flight and less motion blur. <b>Lower</b> gives finer detail but more photos and flight time. In Australia, standard operating conditions cap you at 120 m AGL unless CASA has approved otherwise.",
     spd: "<b>Flight speed</b> is how fast the drone flies along each mapping line. <b>Faster</b> covers the site sooner but increases motion blur and needs photos taken closer together in time. <b>Slower</b> gives sharper photos but a longer flight and more battery use.",
-    fo: "<b>Front overlap</b> is how much each photo overlaps the next one along the flight line. <b>Higher</b> overlap gives the mapping software more matches, but means more photos and a shorter time between shots. 75–80% is typical for orthomosaics.",
-    so: "<b>Side overlap</b> is how much neighbouring flight lines overlap. <b>Higher</b> overlap means lines closer together, so more lines and a longer flight. 65–70% is typical for orthomosaics; raise it over trees, water or low-texture ground.",
-    bl: "<b>Blur limit</b> is the most motion blur you'll accept, in pixels. The safety checks and Recommend use it. <b>0.5 px</b> is strict and gives crisp detail; <b>1 px</b> is acceptable for general mapping; above that, fine detail smears.",
-    area: "<b>Survey area</b> is the size of the site in hectares (1 ha = 100 × 100 m). It's used to estimate the number of photos, flight lines and flight time.",
+    fo: "<b>Front overlap</b> is how much each photo overlaps the next one along the flight line. <b>Higher</b> overlap gives the mapping software more matches, but means more photos and a shorter time between shots. 75 to 80% is typical for orthomosaics.",
+    so: "<b>Side overlap</b> is how much neighbouring flight lines overlap. <b>Higher</b> overlap means lines closer together, so more lines and a longer flight. 65 to 70% is typical for orthomosaics; raise it over trees, water or low-texture ground.",
+    bl: "<b>Blur limit</b> is the most motion blur you’ll accept, in pixels. The safety checks and Recommend use it. <b>0.5 px</b> is strict and gives crisp detail; <b>1 px</b> is acceptable for general mapping; above that, fine detail smears.",
+    area: "<b>Survey area</b> is the size of the site in hectares (1 ha = 100 × 100 m). It’s used to estimate the number of photos, flight lines and flight time.",
     site: "Pick a <b>typical site</b> to see rough line counts, photo counts and flight time for a soccer pitch, athletics oval or par 4 golf hole at your current settings. Averages only; real sites vary.",
     preset: "Choose your <b>drone or payload</b>. Presets fill in the sensor, lens, aperture range, fastest shutter, ISO range and photo interval. Choose <b>Custom camera</b> to enter your own, or pick a <b>saved profile</b>.",
     sensor: "The physical <b>width and height of the camera sensor</b> in millimetres, from the spec sheet. With the megapixels it sets the pixel size, which drives GSD, diffraction and how much light each pixel collects.",
-    isomin: "The camera's <b>lowest (base) ISO</b>. This is the cleanest setting, with the least grain. Recommend starts here and only raises ISO when the light needs it.",
+    isomin: "The camera’s <b>lowest (base) ISO</b>. This is the cleanest setting, with the least grain. Recommend starts here and only raises ISO when the light needs it.",
     prof: "Save the current camera settings as a <b>named profile</b> so you and your team can pick it from the Drone / payload list later. Profiles are shared with everyone who uses this calculator.",
     addlens: "Add another <b>lens</b> to this profile: enter its real focal length (as printed on the lens, not the 35 mm equivalent) and its widest and narrowest aperture. You can then switch lenses from the lens list.",
     aspect: "The <b>shape of the photo</b>. Most drone cameras shoot <b>4:3</b>; full-frame payloads such as the P1 shoot <b>3:2</b>. It changes how wide the footprint is compared with its length.",
     camsum: "<b>Megapixels (MP)</b> is how many pixels the sensor records; more pixels give finer ground detail and bigger files. <b>Focal length</b> is shown as the 35 mm equivalent so different drones compare: a higher number is more zoomed in, giving finer GSD but a smaller footprint per photo and more motion blur.",
     lens: "The interchangeable lens on the payload. A <b>longer lens</b> (50 or 75 mm) gives finer GSD at the same altitude, but each photo covers less ground, so you need more photos and a slower speed or faster shutter to avoid blur. A <b>shorter lens</b> (24 mm) covers more ground per photo.",
     mp: "<b>Resolution</b> in megapixels: how many pixels the sensor records. At the same sensor size and focal length, more megapixels means finer ground detail (smaller GSD) and larger files.",
-    feq: "<b>35 mm-equivalent focal length</b>: how zoomed in the lens is, expressed as if on a full-frame camera so different sensors can be compared. Higher numbers give a narrower view, finer GSD and more blur risk. Find it on your camera's spec sheet (often listed as \"equivalent focal length\").",
-    ap: "<b>Aperture</b> is the lens opening, written as an f-number. A <b>lower</b> number (f/2.8) is a wider opening: more light but softer edges and less depth of field. A <b>higher</b> number (f/8) lets in less light and is sharper edge to edge, up to a point: past it, <b>diffraction</b> softens the whole image, and it starts sooner on high-megapixel sensors with small pixels. Each full stop (f/4 → f/5.6 → f/8) halves the light.",
-    ss: "<b>Shutter speed</b> is how long the sensor is exposed. A faster shutter (1/2000 s) freezes the drone's movement, so less motion blur, but lets in half the light of 1/1000 s. Mapping usually needs <b>1/1000 s or faster</b>.",
-    iso: "<b>ISO</b> is the sensor's sensitivity. Raising it brightens the image but adds <b>digital grain</b> (noise), and grain increases as the number goes up. Grain hides fine ground detail and weakens image matching. <b>The lowest ISO is optimal</b>; avoid ISO 800 and above where you can. Doubling ISO (100 → 200) is one stop brighter.",
-    fmt: "<b>Sensor size</b> is the physical size of the camera's sensor. A bigger sensor has bigger pixels at the same megapixel count, so it gathers more light and gives cleaner images at the same ISO.",
+    feq: "<b>35 mm-equivalent focal length</b>: how zoomed in the lens is, expressed as if on a full-frame camera so different sensors can be compared. Higher numbers give a narrower view, finer GSD and more blur risk. Find it on your camera’s spec sheet (often listed as \"equivalent focal length\").",
+    ap: "<b>Aperture</b> is the lens opening, written as an f-number. A <b>lower</b> number (f/2.8) is a wider opening: more light but softer edges and less depth of field. A <b>higher</b> number (f/8) lets in less light and is sharper edge to edge, up to a point: past it, <b>diffraction</b> softens the whole image, and it starts sooner on high-megapixel sensors with small pixels. Each full stop (f/4, f/5.6, f/8) halves the light.",
+    ss: "<b>Shutter speed</b> is how long the sensor is exposed. A faster shutter (1/2000 s) freezes the drone’s movement, so less motion blur, but lets in half the light of 1/1000 s. Mapping usually needs <b>1/1000 s or faster</b>.",
+    iso: "<b>ISO</b> is the sensor’s sensitivity. Raising it brightens the image but adds <b>digital grain</b> (noise), and grain increases as the number goes up. Grain hides fine ground detail and weakens image matching. <b>The lowest ISO is optimal</b>; avoid ISO 800 and above where you can. Doubling ISO, from 100 to 200, is one stop brighter.",
+    fmt: "<b>Sensor size</b> is the physical size of the camera’s sensor. A bigger sensor has bigger pixels at the same megapixel count, so it gathers more light and gives cleaner images at the same ISO.",
     range: "The <b>widest and narrowest apertures</b> this lens can use. The aperture slider only offers stops inside this range.",
     smax: "The <b>fastest mechanical shutter speed</b> the camera supports. The shutter slider stops here.",
     isomax: "The <b>highest ISO</b> the camera offers. This is a camera limit, not a recommended setting: high ISO adds heavy grain.",
@@ -1896,10 +2148,15 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
   d0.addEventListener("keydown", e => { if (e.key === "Escape" && state.tip) closeTip(); });
 
   // ---- Wire up
-  $("sw").value = 17.3; $("sh").value = 13.0; $("fmax").value = 2.8; $("fmin").value = 11; $("mi").value = 1.0;
+  // A custom camera starts with no sensor chosen (the pilot picks it) and the limits shown on its assumptions line
+  function resetCamSpecs() {
+    $("sw").value = ""; $("sh").value = ""; $("fmax").value = 2.8; $("fmin").value = 11; $("mi").value = 1.0;
+    ["smax", "isomax", "isocap", "isomin"].forEach(k => $(k).value = defaults[k]);
+    $("stype").value = "mechanical";
+  }
+  resetCamSpecs();
   setFlightRanges();
-  ["fo", "so", "bl", "area", "smax", "isomax", "isocap", "isomin"].forEach(k => $(k).value = defaults[k]);
-  $("stype").value = "mechanical";
+  ["fo", "so", "bl", "area"].forEach(k => $(k).value = defaults[k]);
   $("light").value = LIGHT_ORDER.findIndex(l => l.id === defaults.light);
   $("orient").value = defaults.orient;
   sel.value = ""; applyPreset();
@@ -1910,7 +2167,8 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
   fmtSel.addEventListener("change", () => {
     const fm = FORMATS.find(x => x.id === fmtSel.value);
     if (fm && fm.sw) { $("sw").value = fm.sw; $("sh").value = fm.sh; }
-    calc();
+    else if (fmtSel.value === "custom") { $("sw").value = ""; $("sh").value = ""; }   // "Other": enter both sides, no half-old size
+    sensorUI(); calc();
   });
   ["fmax", "fmin"].forEach(id => $(id).addEventListener("input", () => { fillApertures(); fillShutters(); calc(); }));
   ["sw", "sh"].forEach(id => $(id).addEventListener("input", () => { syncFormat(); calc(); }));
@@ -1921,11 +2179,17 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
   ["mp", "feq", "mi", "alt", "spd", "fo", "so", "bl", "area", "orient", "ap-r", "ss-r", "iso-r", "light", "isocap"].forEach(id => $(id).addEventListener("input", calc));
   Object.keys(FLIGHT).forEach(id => {
     $(id + "-r").addEventListener("input", () => { $(id).value = $(id + "-r").value; calc(); });
-    // On leaving the box: empty or out-of-range values snap back inside the sanity limits
+    // Typing outside the limits is flagged as it happens; on leaving the box the value snaps inside them and a note says so
+    $(id).addEventListener("input", () => { $(id).setAttribute("aria-invalid", outOfRange(id)); flightNote(id, ""); });
+    $(id + "-r").addEventListener("input", () => { $(id).setAttribute("aria-invalid", "false"); flightNote(id, ""); });
     $(id).addEventListener("change", () => {
       const [lo, hi] = LIMIT[id][state.units], v = parseFloat($(id).value);
-      if (!isFinite(v) && (id === "alt" || id === "spd")) { $(id).value = ""; calc(); return; }   // left empty: still to enter
-      $(id).value = isFinite(v) ? Math.min(hi, Math.max(lo, v)) : (lastGood[id] ?? $(id + "-r").value);
+      $(id).setAttribute("aria-invalid", "false");
+      if (!isFinite(v) && (id === "alt" || id === "spd")) { $(id).value = ""; flightNote(id, ""); calc(); return; }   // left empty: still to enter
+      const nv = isFinite(v) ? Math.min(hi, Math.max(lo, v)) : (lastGood[id] ?? $(id + "-r").value);
+      $(id).value = nv;
+      flightNote(id, !isFinite(v) ? `Back to ${flightVal(id, nv)}, the last value.`
+        : nv !== v ? `Set to ${flightVal(id, nv)}, the ${v < lo ? "lowest" : "highest"} allowed.` : "");
       calc();
     });
   });
@@ -1944,7 +2208,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
   // −/+ steppers: whole steps a gloved thumb can hit (5 m / 10 ft, 0.5 m/s / 1 mph)
   const STEP = { alt: [5, 10], spd: [0.5, 1] };
   document.querySelectorAll(".step").forEach(b => b.addEventListener("click", e => {
-    e.preventDefault();                                               // inside a label: don't focus the box
+    e.preventDefault();                                               // inside a label: don’t focus the box
     const id = b.dataset.step, d = +b.dataset.d, st = STEP[id][imp() ? 1 : 0], el = $(id);
     if (!isFinite(parseFloat(el.value))) { el.focus(); return; }       // empty: type the first value
     const v = parseFloat(el.value) || 0, [lo, hi] = LIMIT[id][state.units];
@@ -1952,25 +2216,24 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     nv = Math.min(hi, Math.max(d < 0 && v > st ? st : lo, Math.round(nv * 100) / 100));
     el.value = nv;
     el.dispatchEvent(new CustomEvent("input", { bubbles: true, detail: "step" }));
+    if (nv === v && (d > 0 ? v >= hi : v <= lo)) flightNote(id, `Already at the ${d > 0 ? "highest" : "lowest"} allowed, ${flightVal(id, nv)}.`);
   }));
-  // ---- Mission type: picks the drone and lens, ISO ceiling and starting altitude
-  function setMission(id, apply) {
+  // ---- Mission type: limits the drones and lenses offered, the ISO ceiling and the minimum height
+  function setMission(id) {
     state.mission = MISSIONS[id] ? id : null;
     const m = M();
     document.querySelectorAll(".mis-pick button").forEach(b => b.setAttribute("aria-pressed", b.dataset.mis === state.mission));
     $("cricket-l").hidden = !m.cricket;
     $("mis-rules").innerHTML = state.mission ? m.rules : "Choose the mission first: it sets which drones and lenses fit, the ISO limit and the minimum height.";
     buildPresetOptions();
-    if (apply) {
-    }
     $("isocap").value = m.isoCap || defaults.isocap;
     $("rectext").textContent = "";
     applyPreset(); calc();
   }
-  document.querySelectorAll(".mis-pick button").forEach(b => b.addEventListener("click", () => { setMission(b.dataset.mis, true); if (state.picked && state.autoCam) followSoon(); }));
+  document.querySelectorAll(".mis-pick button").forEach(b => b.addEventListener("click", () => { setMission(b.dataset.mis); if (state.picked && state.autoCam) followSoon(); }));
   $("cricket").addEventListener("change", calc);
   try { localStorage.removeItem("dl-mission"); } catch (e) {}   // old always-remembered mission; now part of the 2-hour session
-  setMission(null, false);
+  setMission(null);
   d0site();
   function d0site() {
     document.querySelectorAll(".site-pick button").forEach(b => b.addEventListener("click", () => {
@@ -1989,7 +2252,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     const quick = $("wrap").dataset.mode === "quick";
     const keep = r => r[3] === "both" || r[3] === (quick ? "quick" : "adv");
     const lines = rs => rs.filter(keep).map(([k, v2]) => `  ${k}: ${v2}`);
-    return [`DJI Pilot 2 — ${M().name === "Other" ? "mapping" : M().name.toLowerCase()} mission`, "", "Route:", ...lines(state.pilotRows.route), "", "Camera:", ...lines(state.pilotRows.cam)].join("\n");
+    return [`DJI Pilot 2 ${M().lower || "mapping"} mission`, "", "Route:", ...lines(state.pilotRows.route), "", "Camera:", ...lines(state.pilotRows.cam)].join("\n");
   }
   function selectPilot() {
     const r = document.createRange(); r.selectNodeContents($("pilot"));
@@ -2008,6 +2271,11 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
   $("t-quick").onclick = () => setMode("quick");
   $("t-adv").onclick = () => setMode("advanced");
   $("assume").addEventListener("click", e => { if (e.target.dataset.go) setMode(e.target.dataset.go); });
+  $("cam-assume").addEventListener("click", e => {
+    if (!e.target.dataset.go) return;
+    setMode(e.target.dataset.go);
+    const f = $("fmax"); f.scrollIntoView({ block: "center" }); try { f.focus({ preventScroll: true }); } catch (err) {}
+  });
   $("u-m").onclick = () => setUnits("metric");
   $("u-i").onclick = () => setUnits("imperial");
   // ---- Camera light meter (phones): ambient light from the photo's own exposure metadata (EXIF).
@@ -2071,9 +2339,9 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
   $("lm-file").addEventListener("change", async e => {
     let f = e.target.files && e.target.files[0];
     const msg = $("lm-msg");
-    e.target.value = "";                                  // drop the input's hold on the photo straight away
+    e.target.value = "";                                  // drop the input’s hold on the photo straight away
     if (!f) return;
-    msg.className = "hint"; msg.textContent = "Reading the camera's exposure settings…";
+    msg.className = "hint"; msg.textContent = "Reading the camera’s exposure settings…";
     let x = null, buf = null;
     try { buf = await readFile(f); x = readExif(buf); } catch { x = null; }
     buf = null; f = null;                                 // ephemeral: only the numbers are kept, never the image
@@ -2083,14 +2351,14 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
       how = `${x.model ? x.model + " used " : "Camera used "}f/${fmt(x.N, 1)}, ${x.t >= 1 ? fmt(x.t, 1) + " s" : "1/" + Math.round(1 / x.t) + " s"}, ISO ${Math.round(x.iso)}`;
     } else if (x && isFinite(x.bv)) {
       ev = x.bv + 5;
-      how = "From the photo's brightness value";
+      how = "From the photo’s brightness value";
     }
     if (!isFinite(ev)) {
       msg.className = "hint warn";
       msg.textContent = (x
-        ? `This photo's camera settings have been removed (${x.tags} other metadata field${x.tags === 1 ? "" : "s"} found).`
+        ? `This photo’s camera settings have been removed (${x.tags} other metadata field${x.tags === 1 ? "" : "s"} found).`
         : "This photo has no camera metadata.")
-        + " Your phone's browser removed the exposure settings from the camera photo, so light can't be measured this way on this device (iPhone browsers currently do this to every in-browser photo). " + (meterOnly() ? "Open the hosted Droneland app and use Measure light." : "Set the light with the slider instead.") + " The photo has been discarded.";
+        + " Your phone’s browser removed the exposure settings from the camera photo, so light can’t be measured this way on this device (iPhone browsers currently do this to every in-browser photo). " + (meterOnly() ? "Open the hosted Droneland app and use Measure light." : "Set the light with the slider instead.") + " The photo has been discarded.";
       return;
     }
     applyEv(ev, how);
@@ -2108,12 +2376,12 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     const ago = mins < 1 ? "just now" : mins < 60 ? `${mins} min ago` : `${Math.floor(mins / 60)} h ${mins % 60} min ago`;
     const need = !has && meterOnly();
     $("lread").className = "lread" + (has ? stale ? " stale" : " measured" : need ? " none" : "") + ($("lread").classList.contains("need") ? " need" : "");
-    $("lm-age").innerHTML = has ? `Measured ${clock(lightAt)} · ${ago}` + (stale ? " · re-measure" : "")
+    $("lm-age").innerHTML = has ? `Measured ${clock(lightAt)}, ${ago}` + (stale ? ". Re-measure." : "")
       : need ? "Needed before any camera settings" : "Preset estimate";
     document.querySelectorAll(".lm-t").forEach(t => t.textContent = has ? "Re-measure light" : "Measure light");
     if (stale && /\bok\b/.test($("lm-msg").className)) $("lm-msg").className = "hint";
     const lp0 = LIGHT_ORDER[+$("light").value] || LIGHT_ORDER[LIGHT_ORDER.length - 1];
-    sum("sum-light", has ? `EV ${fmt(measuredEv, 1)} · ${clock(lightAt)}${stale ? " · re-measure" : ""}` : need ? "Not measured" : `EV ${lp0.ev} · preset`, stale || need ? "warn" : null);
+    sum("sum-light", has ? `EV ${fmt(measuredEv, 1)}, ${clock(lightAt)}${stale ? ", re-measure" : ""}` : need ? "Not measured" : `EV ${lp0.ev}, preset`, stale || need ? "warn" : null);
     if (stale !== wasStale) { wasStale = stale; calc(); }        // puts the old-light warning into Flight check
   }
   // What the pilot actually types: aperture, shutter, ISO and speed, as shown in the Pilot 2 card
@@ -2149,11 +2417,12 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
       ? `${lightLine} <b>Change in ${preset() && (preset().app || preset().saved) ? "your flight app" : "DJI Pilot 2"}:</b><ul>${chg.map(k => `<li>${k} <s>${before[k]}</s> → <b>${after[k]}</b></li>`).join("")}</ul>`
       : `${lightLine} <b>No changes needed</b>: your settings still suit this light.`;
   }
-  // Called by the iPhone app with the camera's live auto-exposure (offset: EV still to settle)
-  window.dronelandApplyReading = (N, t, iso, offset, src) => {
+  // Called by the iPhone app with the camera's live auto-exposure (offset: EV still to settle; tilt: degrees below the horizon)
+  window.dronelandApplyReading = (N, t, iso, offset, src, tilt) => {
     if (!(N > 0 && t > 0 && iso > 0)) return;
     applyEv(Math.log2(N * N / t) - Math.log2(iso / 100) + (offset || 0),
-      `${src || "Camera"} live reading f/${fmt(N, 1)}, ${t >= 1 ? fmt(t, 1) + " s" : "1/" + Math.round(1 / t) + " s"}, ISO ${Math.round(iso)}`);
+      `${src || "Camera"} live reading f/${fmt(N, 1)}, ${t >= 1 ? fmt(t, 1) + " s" : "1/" + Math.round(1 / t) + " s"}, ISO ${Math.round(iso)}`
+      + (typeof tilt === "number" && isFinite(tilt) ? `, aimed ${Math.round(tilt)}° down` : ""));
   };
 
   // ---- Built-in light meter (hosted). Safari strips exposure data from file-input photos, but
@@ -2252,8 +2521,8 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     const noSensor = why => { if (lv !== me || me.gotOri || me.noSensor) return; clearTimeout(me.noOriTimer); me.noSensor = why; renderTilt(); };
     window.addEventListener("deviceorientation", me.onOri);
     me.noOriTimer = setTimeout(() => noSensor("Tilt sensor unavailable: aim straight down at the ground, no sky in view."), 2500);
-    if (motionP) motionP.then(r => { if (r !== "granted") noSensor("Motion access was declined, so tilt can't be checked. Aim straight down at the ground."); },
-      () => noSensor("Motion access isn't available, so tilt can't be checked. Aim straight down at the ground."));
+    if (motionP) motionP.then(r => { if (r !== "granted") noSensor("Motion access was declined, so tilt can’t be checked. Aim straight down at the ground."); },
+      () => noSensor("Motion access isn’t available, so tilt can’t be checked. Aim straight down at the ground."));
     async function measure() {
       if (lv !== me || me.busy || !me.track) return;
       me.busy = true; me.holdSince = 0; btn.textContent = "Measuring…"; renderTilt();
@@ -2267,8 +2536,8 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
       btn.textContent = "Try again"; renderTilt();
       const keys = lvRead(me.track).keys.join(", ") || "nothing";
       say("No exposure data",
-        r.fail === "no-ic" ? `This browser can't take an in-camera shot${IOS ? ` (needs iOS 18.4 or later${iosVer ? "; this is iOS " + iosVer : ""})` : ""}. ${meterOnly() ? (IOS ? "Update iOS in Settings, then measure again." : "Try the camera photo option.") : "Set the light with the slider instead."}`
-        : r.fail === "shot" ? `The camera couldn't take the shot (${r.err}). Hold steady and try again.`
+        r.fail === "no-ic" ? `This browser can’t take an in-camera shot${IOS ? ` (needs iOS 18.4 or later${iosVer ? "; this is iOS " + iosVer : ""})` : ""}. ${meterOnly() ? (IOS ? "Update iOS in Settings, then measure again." : "Try the camera photo option.") : "Set the light with the slider instead."}`
+        : r.fail === "shot" ? `The camera couldn’t take the shot (${r.err}). Hold steady and try again.`
         : `The shot came back without exposure settings (${r.tags} other metadata field${r.tags === 1 ? "" : "s"}). Camera reported: ${keys}.`);
       if (!IOS && r.fail !== "shot" && !q(".lv-photo")) {   // other phones: fall back to a normal camera photo
         const b = document.createElement("button"); b.type = "button"; b.className = "lv-photo"; b.textContent = "Use a camera photo instead";
@@ -2294,7 +2563,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
         const r = lvRead(me.track);
         if (r.t > 0 && r.iso > 0 && !me.busy) {
           me.last = { ...r, ev: Math.log2(r.N * r.N / r.t) - Math.log2(r.iso / 100) };
-          say("EV " + fmt(me.last.ev, 1), `f/${fmt(r.N, 1)} · ${shutS(r.t)} · ISO ${Math.round(r.iso)}`);
+          say("EV " + fmt(me.last.ev, 1), `f/${fmt(r.N, 1)}, ${shutS(r.t)}, ISO ${Math.round(r.iso)}`);
         }
       }, 200);
     } catch (e) {
@@ -2303,7 +2572,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
       say("Camera unavailable", e && e.name === "NotAllowedError"
         ? IOS ? "Camera access is blocked. Open Settings › Apps › Safari › Camera and choose Ask or Allow, then come back and tap Try again. Still stuck? Reload this page; your details are kept."
               : "Camera access is blocked. Allow the camera for this site in your browser settings, then tap Try again."
-        : "The camera couldn't start (" + ((e && e.name) || "error") + "). Close other apps using the camera, then tap Try again.");
+        : "The camera couldn’t start (" + ((e && e.name) || "error") + "). Close other apps using the camera, then tap Try again.");
       btn.textContent = "Try again"; btn.disabled = false;
       btn.onclick = () => { lvClose(); startMeter(); };   // still inside a tap, as iOS requires
     }
@@ -2321,6 +2590,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     lvOpen(motionP);
   }
   $("lm-sc").addEventListener("click", startMeter);
+  $("lm-pick").addEventListener("click", () => $("lm-file").click());   // a real button, so the keyboard reaches it
   // Moving the slider by hand returns to the preset light levels
   $("light").addEventListener("input", e => {
     if (!e.isTrusted || measuredEv === null) return;
@@ -2340,7 +2610,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
   function sessUI(has) {
     $("sess").hidden = !has && !sessCleared;
     $("sess-t").className = "sess-t" + (has ? "" : " cleared");
-    $("sess-t").textContent = has ? "Saved on this phone. Clears after 2 hours unused." : "Last mission cleared after 2 hours unused. Enter today's details.";
+    $("sess-t").textContent = has ? "Saved on this phone. Clears after 2 hours unused." : "Last mission cleared after 2 hours unused. Enter today’s details.";
     $("sess-new").hidden = !has || !$("sess-ask").hidden;
     if (!has) $("sess-ask").hidden = true;
   }
@@ -2359,7 +2629,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
   function sessApply(v) {
     if (v.units && v.units !== state.units) $(v.units === "imperial" ? "u-i" : "u-m").click();
     $("cricket").checked = !!v.cricket;
-    setMission(v.mission, false);
+    setMission(v.mission);
     if (v.preset && hasOpt(sel, v.preset)) { sel.value = v.preset; state.pendingSess = null; applyPreset(); }
     else if (v.preset && /^sp:/.test(v.preset)) state.pendingSess = v;
     if (sel.value === "custom") {
@@ -2386,9 +2656,11 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     ["mp", "feq", "alt", "spd"].forEach(id => $(id).value = "");
     ["fo", "so", "bl", "area", "isocap"].forEach(id => $(id).value = imp() && id === "area" ? Math.round(defaults[id] * HA_AC) : defaults[id]);
     $("orient").value = defaults.orient;
+    clearFlightNotes();
     state.lastP = null; state.lensFor = null; state.selectLens = null; state.pendingSess = null; state.picked = false; state.needRec = false; state.autoCam = true; clearTimeout(followT);
+    resetCamSpecs();
     sel.value = "";
-    setMission(null, false);
+    setMission(null);
     ["lm-chg", "vrec"].forEach(id => $(id).hidden = true);
     $("vnote").textContent = ""; $("rectext").textContent = "";
     sessCleared = !!expired;
@@ -2410,6 +2682,12 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
   $("set-open").onclick = e => { e.stopPropagation(); setPop($("set-pop").hidden); };
   document.addEventListener("click", e => { if (!$("set-pop").hidden && !e.target.closest(".setwrap")) setPop(false); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("set-pop").hidden) { setPop(false); $("set-open").focus(); } });
+  // Return or Done on a number box commits the value and puts the keypad away
+  document.addEventListener("keydown", e => {
+    const t = e.target;
+    if (e.key === "Enter" && t && t.tagName === "INPUT" && t.id !== "prof-name" && /^(number|text|tel)$/.test(t.type)) { e.preventDefault(); t.blur(); }
+  });
+  $("skip").addEventListener("click", e => { e.preventDefault(); const m = $("main"); m.focus({ preventScroll: true }); m.scrollIntoView(); });
 
   // ---- Theme: Auto follows the phone; Light is easiest to read in sun
   const THEME_KEY = "dl-theme";
@@ -2430,7 +2708,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
   async function takeWake() {
     if (!wakeWanted || wake || document.visibilityState !== "visible") return;
     try { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => { wake = null; }); $("awake-h").textContent = "Screen stays on while Droneland is open. Uses more battery."; }
-    catch (e) { $("awake-h").textContent = "Your browser didn't allow this just now; it will try again on your next tap."; }
+    catch (e) { $("awake-h").textContent = "Your browser didn’t allow this just now; it will try again on your next tap."; }
   }
   function setAwake(on, save) {
     wakeWanted = on; $("awake").setAttribute("aria-pressed", on);
@@ -2452,7 +2730,32 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     const offMsg = ready => $("off-h").textContent = (ready ? "Saved on this phone: works with no signal." : "Saving for offline use…")
       + (STANDALONE ? "" : IOS ? " Tip: Share › Add to Home Screen opens it like an app." : " Tip: install it from your browser menu to open it like an app.");
     offMsg(!!navigator.serviceWorker.controller);
-    navigator.serviceWorker.register("sw.js").then(r => navigator.serviceWorker.ready).then(() => offMsg(true)).catch(() => { $("off-w").hidden = true; });
+    // "Ready offline" under the title: shown only once the worker really has the app saved on this phone
+    const chip = $("off-chip"), chipT = $("off-chip-t");
+    const chipUI = () => { chipT.textContent = navigator.onLine === false ? "Offline, saved copy" : "Ready offline"; };
+    addEventListener("online", chipUI); addEventListener("offline", chipUI);
+    // The worker found a newer version in the background: offer it, never reload on the pilot mid-task
+    navigator.serviceWorker.addEventListener("message", e => {
+      if (!e.data || e.data.type !== "dl-updated" || !$("upd").hidden) return;
+      $("upd").hidden = false;
+      srSay("Droneland has been updated. Use the Reload button at the top of the page to switch to the new version.");
+    });
+    $("upd-go").onclick = () => location.reload();
+    navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(() => { offMsg(true); chip.hidden = false; chipUI(); }).catch(() => { $("off-w").hidden = true; });
+    // One-time "Add to Home Screen" note: iPhone and iPad browsers only, never in the native app, never once installed.
+    // Shown on the first visit and once more if it was ignored, then left alone.
+    const A2HS_KEY = "dl-a2hs-v1";
+    if (IOS && !STANDALONE && !NATIVE) {
+      let st = {}; try { st = JSON.parse(localStorage.getItem(A2HS_KEY) || "{}") || {}; } catch (e) {}
+      if (!st.d && (st.n || 0) < 2) {
+        $("a2hs").hidden = false;
+        try { localStorage.setItem(A2HS_KEY, JSON.stringify({ n: (st.n || 0) + 1 })); } catch (e) {}
+      }
+      $("a2hs-x").onclick = () => {
+        $("a2hs").hidden = true; $("t-quick").focus();
+        try { localStorage.setItem(A2HS_KEY, JSON.stringify({ d: 1 })); } catch (e) {}
+      };
+    }
   }
 
   // ---- Collapsible sections (phones only). Inputs, Flight check and the Pilot 2 card start open; the rest collapsed.
@@ -2470,6 +2773,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     b.type = "button"; b.className = "colbtn";
     b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
     h.appendChild(b);
+    b.setAttribute("aria-controls", sid || (sec.id = "card-" + (name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "x")));
     const set = c => { sec.classList.toggle("collapsed", c); b.setAttribute("aria-expanded", !c); b.setAttribute("aria-label", `${c ? "Expand" : "Collapse"} ${name}`); };
     set(sid && sid in colSaved ? !!colSaved[sid] : !OPEN.includes(sid));
     h.addEventListener("click", e => {
@@ -2494,7 +2798,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
       .sort((a, b) => a.mm - b.mm);
     lenses = lenses.filter((l, i) => i === 0 || l.mm !== lenses[i - 1].mm);
     if (!lenses.length) return null;
-    lenses.forEach(l => { l.name = `${l.mm} mm · f/${l.fmax}${l.fmin > l.fmax ? `–f/${l.fmin}` : ""}`; });
+    lenses.forEach(l => { l.name = `${l.mm} mm, f/${l.fmax}${l.fmin > l.fmax ? ` to f/${l.fmin}` : ""}`; });
     const first = lenses.find(l => l.mm === d.fl) || lenses[0];
     const diag = Math.hypot(d.sw, d.sh), shutter = ["mechanical", "global", "rolling"].includes(d.shutter) ? d.shutter : "mechanical";
     return { id: "sp:" + id, docId: id, saved: true, name: d.name.trim().slice(0, 60), payload: d.name.trim().slice(0, 60),
@@ -2511,7 +2815,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     $("prof-lens").hidden = !(isSaved && dbRef && canWrite);
     $("lens-del").hidden = !(isSaved && p.lenses.length > 1);
     $("prof-confirm").hidden = true;
-    if (custom && !dbRef) profMsg(dbState === "loading" ? "" : "Saving camera profiles isn't available in this view.");
+    if (custom && !dbRef) profMsg(dbState === "loading" ? "" : "Saving camera profiles isn’t available in this view.");
   }
   async function saveProfile() {
     const name = $("prof-name").value.trim();
@@ -2532,14 +2836,14 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     } catch (e) {
       if (e && e.code === "invalid_argument") { canWrite = false; profUI(); profMsg("You can use saved profiles but not save new ones on this page."); }
       else if (e && e.code === "quota_exceeded") profMsg("The profile list is full. Remove an unused profile, then try again.");
-      else profMsg("Couldn't save the profile. Check your connection and try again.");
+      else profMsg("Couldn’t save the profile. Check your connection and try again.");
     } finally { $("prof-save-btn").disabled = false; }
   }
   async function removeProfile() {
     const p = preset(); if (!p || !p.saved) return;
     $("prof-del-yes").disabled = true;
     try { await dbRef.doc("profiles/" + p.docId).delete(); profMsg(`Removed “${p.name}”.`); }
-    catch (e) { profMsg(e && e.code === "invalid_argument" ? "You don't have permission to remove profiles on this page." : "Couldn't remove the profile. Try again."); }
+    catch (e) { profMsg(e && e.code === "invalid_argument" ? "You don’t have permission to remove profiles on this page." : "Couldn’t remove the profile. Try again."); }
     finally { $("prof-del-yes").disabled = false; }
   }
   $("prof-save-btn").onclick = saveProfile;
@@ -2548,7 +2852,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
   let confirmAction = null;
   async function writeLenses(p, lenses, okMsg) {
     try { await dbRef.doc("profiles/" + p.docId).update({ lenses, fl: lenses[0].mm, fmax: lenses[0].fmax, fmin: lenses[0].fmin }); profMsg(okMsg); }
-    catch (e) { profMsg(e && e.code === "invalid_argument" ? "You don't have permission to change profiles on this page." : "Couldn't update the lenses. Try again."); }
+    catch (e) { profMsg(e && e.code === "invalid_argument" ? "You don’t have permission to change profiles on this page." : "Couldn’t update the lenses. Try again."); }
   }
   $("nl-add").onclick = async () => {
     const p = preset(); if (!p || !p.saved) return;
@@ -2579,7 +2883,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     dbRef = db;
     if (!HOSTED) try { const user = await window.claude.use("user"); if (user && (await user.can("data.write")) === false) canWrite = false; } catch (e) {}
     profUI();
-    const timer = setTimeout(() => { if (dbState === "loading") profMsg("Saved profiles can't be reached right now; they'll appear when the connection returns."); }, 10000);
+    const timer = setTimeout(() => { if (dbState === "loading") profMsg("Saved profiles can’t be reached right now; they’ll appear when the connection returns."); }, 10000);
     db.collection("profiles").orderBy("name").onSnapshot(snap => {
       if (!snap.metadata.fromCache) { clearTimeout(timer); if (dbState === "loading") profMsg(""); dbState = "ready"; }
       saved = snap.docs.map(d => toPreset(d.id, d.data())).filter(Boolean);
@@ -2593,7 +2897,7 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
       if (state.selectAfter && saved.some(p => p.id === state.selectAfter)) { sel.value = state.selectAfter; state.selectAfter = null; }
       if (switched || sel.value !== before || (preset() && preset().saved)) { applyPreset(); }
       profUI(); calc();
-    }, () => { clearTimeout(timer); dbState = "off"; profMsg("Saved profiles aren't available right now."); profUI(); });
+    }, () => { clearTimeout(timer); dbState = "off"; profMsg("Saved profiles aren’t available right now."); profUI(); });
   })();
 
 
@@ -2655,15 +2959,27 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     gAspect(Math.abs(sw / sh - 1.5) < Math.abs(sw / sh - 4 / 3) ? 3 / 2 : 4 / 3);
   }
   let gReturn = null;
+  const gBehind = () => [$("wrap"), $("fs")];
   function gOpen() {
     gReturn = document.activeElement;
     $("gsd-drawer").hidden = $("gsd-scrim").hidden = false;
+    gBehind().forEach(el => el.setAttribute("inert", ""));        // the page behind can’t take focus or be read while the drawer is open
     $("gsd-close").focus();
   }
   function gClose() {
     $("gsd-drawer").hidden = $("gsd-scrim").hidden = true;
+    gBehind().forEach(el => el.removeAttribute("inert"));
     if (gReturn) gReturn.focus();
   }
+  // Tab cycles inside the open drawer (for browsers without inert)
+  $("gsd-drawer").addEventListener("keydown", e => {
+    if (e.key !== "Tab") return;
+    const f = [...$("gsd-drawer").querySelectorAll("button, input, select, a[href]")].filter(x => !x.disabled && !x.hidden && x.getClientRects().length);
+    if (!f.length) return;
+    const inside = $("gsd-drawer").contains(document.activeElement);
+    if (e.shiftKey && (!inside || document.activeElement === f[0])) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && (!inside || document.activeElement === f[f.length - 1])) { e.preventDefault(); f[0].focus(); }
+  });
   gSetAltRange();
   $("g-mp").value = 20; $("g-fl").value = 24; $("g-alt").value = 80;
   gCalc();
@@ -2698,10 +3014,32 @@ select.empty { color: var(--muted); } select.empty option { color: var(--ink); }
     if (s && s.v && sessExpired(s)) sessReset(true); else sessTouch();
   });
   setInterval(() => { if (document.visibilityState === "visible") sessTouch(); }, 60000);
-  $("sess-new").onclick = () => { $("sess-ask").hidden = false; $("sess-new").hidden = true; $("sess-yes").focus(); };
-  $("sess-no").onclick = () => { $("sess-ask").hidden = true; $("sess-new").hidden = false; };
-  $("sess-yes").onclick = () => { $("sess-ask").hidden = true; sessReset(false); };
+  $("sess-new").onclick = () => { $("sess-ask").hidden = false; $("sess-new").hidden = true; $("sess-no").focus(); };   // Cancel is the safe default
+  $("sess-no").onclick = () => { $("sess-ask").hidden = true; $("sess-new").hidden = false; $("sess-new").focus(); };
+  $("sess-yes").onclick = () => {
+    $("sess-ask").hidden = true; sessReset(false);
+    srSay("Mission cleared. Choose a mission to start again.");
+    const first = document.querySelector(".mis-pick button"); if (first) first.focus();
+  };
+
+  // Everything above is wired up: show the app. Until now the page showed one "Starting…" line, never buttons that do nothing yet.
+  const fontCss = $("font-css"); if (fontCss) fontCss.media = "all";   // in case the sheet’s own onload was blocked
+  document.documentElement.classList.add("dl-ready");
 })();
+</script>
+<script>
+  // If the app script above stopped before it finished, say so plainly instead of leaving a blank page
+  (function () {
+    if (document.documentElement.classList.contains("dl-ready")) return;
+    var boot = document.getElementById("boot");
+    if (!boot) return;
+    boot.setAttribute("role", "alert");
+    boot.innerHTML = "<p>Droneland could not start.</p>";
+    var again = document.createElement("button");
+    again.type = "button"; again.className = "copybtn"; again.textContent = "Reload";
+    again.addEventListener("click", function () { location.reload(); });
+    boot.appendChild(again);
+  })();
 </script>
 
 </body></html>
