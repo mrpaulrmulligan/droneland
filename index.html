@@ -268,6 +268,19 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); heigh
 .recbtn:hover:not(:disabled) { background: var(--accent); color: var(--on-accent); }
 .recbtn:disabled { border-color: var(--line); background: transparent; color: var(--muted); cursor: default; }
 .recwrap { margin-top: 14px; }
+/* GSD target: the height that meets it, and how the height entered compares. The border and the headline words carry the state, never colour alone */
+.tgt { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--field); }
+.tgt.good { border-color: var(--good); background: var(--good-bg); }
+.tgt.warn { border-color: var(--warn); background: var(--warn-bg); }
+.tgt.bad  { border-color: var(--bad);  background: var(--bad-bg); }
+.tgt p { margin: 0; }
+.tgt-h { font: 700 17px/1.25 var(--f-display); text-wrap: balance; }
+.tgt.good .tgt-h { color: var(--good); } .tgt.warn .tgt-h { color: var(--warn); } .tgt.bad .tgt-h { color: var(--bad); }
+.tgt-t { font-size: 14px; line-height: 1.4; }
+.tgt .recbtn { margin-top: 4px; }
+.tgt-h:focus { outline: none; }                       /* focus lands here after "Set altitude", only so a screen reader reads the new result */
+#gsdt-note { margin: 8px 0 0; }
+#gsdt-note:empty { margin: 0; }                       /* stays in the page for screen readers but takes no room */
 /* Light card: what the maths is using right now, then the one-tap meter, then the preset fallback */
 .lread { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 8px; background: var(--field); border: 1.5px solid var(--line); }
 .lread.measured { border-color: var(--good); }
@@ -552,7 +565,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
   [aria-pressed="true"], .tabs button[aria-pressed="true"], .units button[aria-pressed="true"], .mis-pick button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   .need, .vhead.wait, .needbtn { outline: 2px dashed CanvasText; }
   .in:has(input[aria-invalid="true"]) { border-width: 3px; }
-  .guard, .vhead, .vrec, .floatsharp, .fs-go, .stage, .isoq, .pill { border: 2px solid CanvasText; }
+  .guard, .vhead, .vrec, .tgt, .floatsharp, .fs-go, .stage, .isoq, .pill { border: 2px solid CanvasText; }
   #dn, #fs-ring { stroke: Highlight; }
 }
 /* Landscape phone: the readout bar becomes one slim row instead of a sixth of the screen */
@@ -584,10 +597,10 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
     <div class="hdr-tools">
       <button type="button" class="gsdbtn" id="gsd-open" aria-haspopup="dialog" aria-controls="gsd-drawer">GSD calculator</button>
       <div class="setwrap">
-        <button type="button" class="setbtn" id="set-open" aria-label="Settings" aria-haspopup="true" aria-expanded="false" aria-controls="set-pop">
+        <button type="button" class="setbtn" id="set-open" aria-label="Settings" aria-expanded="false" aria-controls="set-pop">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
         </button>
-        <div class="setpop" id="set-pop" hidden>
+        <div class="setpop" id="set-pop" role="group" aria-label="Settings" hidden>
           <span class="setk">Units</span>
           <div class="units" role="group" aria-label="Units">
             <button id="u-m" aria-pressed="true">Metric</button>
@@ -668,6 +681,22 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
         </div>
       </section>
 
+      <section class="panel" id="gsd-p">
+        <h2><span>GSD target</span><span class="hsum" id="sum-gsd"></span></h2>
+        <div class="fields">
+          <label class="full"><span class="lt">Target GSD<button type="button" class="info" data-info="gsdt" aria-expanded="false" aria-label="About GSD target">i</button></span>
+            <div class="in"><input id="gsdt" type="number" step="any" min="0.01" max="100" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="—" aria-describedby="gsdt-hint gsdt-note"><span class="u" data-u="gsd">cm/px</span></div>
+          </label>
+        </div>
+        <p class="hint" id="gsdt-hint">Optional. Enter the coarsest GSD the job can accept and this shows the height to fly.</p>
+        <p class="fhint note" id="gsdt-note" role="status"></p>
+        <div class="tgt" id="gsdt-out" hidden>
+          <p class="tgt-h" id="gsdt-h" tabindex="-1"></p>
+          <p class="tgt-t" id="gsdt-t"></p>
+          <button type="button" class="recbtn" id="gsdt-use" hidden></button>
+        </div>
+      </section>
+
       <section class="panel" id="cam-p">
         <h2><span>Drone and Camera</span><span class="hsum" id="sum-cam"></span></h2>
         <div class="fields">
@@ -741,7 +770,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
           </div>
           <div id="prof-remove" hidden>
             <button type="button" class="copybtn" id="prof-del">Remove this profile</button>
-            <div class="prof-confirm" id="prof-confirm" hidden>
+            <div class="prof-confirm" id="prof-confirm" role="group" aria-label="Confirm removal" hidden>
               <span id="prof-confirm-text"></span>
               <button type="button" class="copybtn danger" id="prof-del-yes">Remove</button>
               <button type="button" class="copybtn" id="prof-del-no">Cancel</button>
@@ -1318,19 +1347,30 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
       if (isFinite(v)) { lastGood[id] = v; $(id + "-r").value = v; }   // skip while the box is empty mid-typing
     });
   }
+  // What each flight box showed in each unit. Switching units and back returns the number as typed, not a rounded copy of it
+  const unitMem = {};
   function setUnits(u) {
     if (u === state.units) return;
-    const toImp = u === "imperial";
-    const conv0 = (x, k, d) => round(toImp ? x / k : x * k, d);
-    const conv = (x, k, d) => isFinite(x) ? conv0(x, k, d) : "";
-    const next = { alt: conv(parseFloat($("alt").value), FT, 0), spd: conv(parseFloat($("spd").value), MPH, 1),
-      area: round(toImp ? +$("area").value * HA_AC : +$("area").value / HA_AC, 0) };
+    const was = state.units, toImp = u === "imperial";
+    const carry = (id, conv) => {
+      const cur = $(id).value, m = unitMem[id];
+      if (m && m[was] === cur && m[u] !== undefined) return m[u];
+      const x = parseFloat(cur), out = isFinite(x) ? String(conv(x)) : "";
+      unitMem[id] = { [was]: cur, [u]: out };
+      return out;
+    };
+    const tm = state.tgtM, [tlo, thi] = TLIM[u];            // the GSD target converts from the exact value typed, so switching back and forth never drifts
+    const next = {
+      alt: carry("alt", x => { const v = toImp ? x / FT : x * FT; return round(v, v < 10 ? 1 : 0); }),
+      spd: carry("spd", x => round(toImp ? x / MPH : x * MPH, 1)),
+      area: carry("area", x => { const v = toImp ? x * HA_AC : x / HA_AC; return round(v, v >= 100 ? 0 : v >= 10 ? 1 : 2); }),
+      gsdt: tm > 0 ? Math.min(thi, Math.max(tlo, round(toImp ? tm / FT * 12 : tm * 100, 3))) : "" };
     state.units = u;
-    setFlightRanges(); clearFlightNotes();
+    setFlightRanges(); clearFlightNotes(); setTgtRange();
     Object.entries(next).forEach(([id, v]) => $(id).value = v);
     $("u-m").setAttribute("aria-pressed", !toImp); $("u-i").setAttribute("aria-pressed", toImp);
     document.querySelectorAll("[data-u]").forEach(el => {
-      el.textContent = { len: toImp ? "ft" : "m", spd: toImp ? "mph" : "m/s", area: toImp ? "ac" : "ha" }[el.dataset.u];
+      el.textContent = { len: toImp ? "ft" : "m", spd: toImp ? "mph" : "m/s", area: toImp ? "ac" : "ha", gsd: toImp ? "in/px" : "cm/px" }[el.dataset.u];
     });
     calc();
   }
@@ -1342,10 +1382,26 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
   // A speed ceiling is shown rounded down, so flying at the figure shown is always inside the limit
   const floorTo = (x, d = 1) => Math.floor(x * 10 ** d + 1e-6) / 10 ** d;
   const spdMax = (ms, d = 1) => imp() ? `${fmt(floorTo(ms / MPH, d), d)} mph` : `${fmt(floorTo(ms, d), d)} m/s`;
-  const gsdS = m => imp() ? [fmt(m / FT * 12, 2), "in/px"] : [fmt(m * 100, 2), "cm/px"];
+  // GSD is shown to 3 significant figures everywhere (tiles, guard, Pilot 2, drawer, target card), so the figure you read is the one compared with a target
+  const gdu = m => imp() ? m / FT * 12 : m * 100;                      // metres per pixel to cm/px or in/px
+  const sig = x => +x.toPrecision(3);
+  const sigTxt = x => {
+    const s = x.toPrecision(3), d = s.includes("e") ? 0 : (s.split(".")[1] || "").length;
+    return (+s).toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d });
+  };
+  const gsdS = m => [isFinite(m) ? sigTxt(gdu(m)) : "—", imp() ? "in/px" : "cm/px"];
   const areaS = (m2, d = 1) => imp() ? `${fmt(m2 / 10000 * HA_AC, d)} ac` : `${fmt(m2 / 10000, d)} ha`;
   const shutterS = t => t >= 1 ? `${fmt(t, 1)} s` : `1/${Math.round(1 / t).toLocaleString()} s`;
-  const timeS = s => { if (!isFinite(s)) return "—"; const m = Math.round(s / 60); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
+  // A minimum (height, shutter) is shown rounded the safe way, so flying or setting exactly the figure shown is always inside the limit
+  const ceilTo = (x, d = 1) => Math.ceil(x * 10 ** d - 1e-6) / 10 ** d;
+  const upM = (m, d = 0) => imp() ? ceilTo(m / FT, d) * FT : ceilTo(m, d);     // a minimum height in metres, as shown in the active unit
+  const lenUp = (m, d = 0) => len(upM(m, d), d);
+  const shutterDen = t => Math.max(1, Math.ceil(1 / t - 1e-9));                 // the slowest shutter allowed is shown one stop faster, never slower
+  const shutterUp = t => t >= 1 ? `${fmt(floorTo(t, 1), 1)} s` : `1/${shutterDen(t).toLocaleString()} s`;
+  const altCap = () => imp() ? 400 * FT : 120;                                   // 400 ft or 120 m, in whichever units the pilot works
+  // The entered height as typed: whole units, or one decimal when the pilot typed one
+  const altLen = m => { const x = imp() ? m / FT : m; return len(m, Math.abs(x - Math.round(x)) < 0.05 ? 0 : 1); };
+  const timeS = s => { if (!isFinite(s)) return "—"; const m = Math.round(s / 60); return m < 1 ? "under 1 min" : m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`; };
 
   // Score: 100% at 0.25 px of edge blur or less, minus 4 points per 0.1 px. Stage follows the score.
   const toScore = px => Math.max(0, Math.min(100, Math.round(100 - (px - 0.25) * 40)));
@@ -1446,7 +1502,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
     sum("sum-cam", nm ? nm + (ct ? ": " + ct : "") : ct.charAt(0).toUpperCase() + ct.slice(1), cm.length ? "warn" : null);
     const m = M(), aFor = state.mission && m.altFor && p && m.altFor[kindOf(p)];
     $("althint").className = $("spdhint").className = "fhint";
-    $("althint").textContent = hasNum("alt") ? "" : aFor ? `${m.name}: about ${len(aFor, 0)} with this camera` : state.mission && m.altMin ? `${m.name}: ${len(altFloor(), 0)} AGL or higher` : "";
+    $("althint").textContent = hasNum("alt") ? "" : aFor ? `${m.name}: about ${len(aFor, 0)} with this camera` : state.mission && m.altMin ? `${m.name}: ${lenUp(altFloor(), 0)} AGL or higher` : "";
     $("spdhint").textContent = "";
   }
   // Every entry has been checked before this point, so this should never run. If a value still can't be used, say so
@@ -1460,6 +1516,102 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
     $("fs-go").className = "fs-go wait"; $("fs-go").textContent = "Check";
     $("fs-need").textContent = "Check the details you entered";
     sum("sum-check", "Check details", "warn");
+  }
+
+  // ---- GSD target (optional). It needs only the camera, so the height shows as soon as the drone is chosen, before altitude,
+  // speed and light are entered. Never pre-filled and never required. The only way it changes the altitude is the pilot tapping "Set altitude".
+  const TLIM = { metric: [0.01, 100], imperial: [0.005, 40] };        // cm/px and in/px: a typo guard, not a camera limit
+  const tUnit = () => imp() ? "in/px" : "cm/px";
+  const gdTxt = m => `${sigTxt(gdu(m))} ${tUnit()}`;
+  const tNum = x => x.toLocaleString(undefined, { maximumFractionDigits: 3 });
+  const tgtNote = msg => { $("gsdt-note").textContent = msg || ""; };
+  // The target as typed, in metres per pixel (null when empty or unusable): what unit changes convert from
+  const tgtSync = () => { const v = parseFloat($("gsdt").value); state.tgtM = isFinite(v) && v > 0 ? (imp() ? v * FT / 12 : v / 100) : null; };
+  const tgtOut = () => { const v = parseFloat($("gsdt").value), [lo, hi] = TLIM[state.units]; return isFinite(v) && (v < lo || v > hi); };
+  function setTgtRange() { const [lo, hi] = TLIM[state.units]; $("gsdt").min = lo; $("gsdt").max = hi; }
+  // Pixel pitch and focal length (mm) of the chosen camera, or null while any camera detail is missing or out of range
+  function camGeom() {
+    const p = preset();
+    if (!sel.value || (p && p.lenses && !curLens())) return null;
+    const sw = +$("sw").value, sh = +$("sh").value, mp = p ? p.mp : +$("mp").value, feq = +$("feq").value;
+    const f = p ? (p.lenses ? +$("lens").value : p.fl) : feq * Math.hypot(sw, sh) / 43.27;
+    if (!(sw > 0 && sh > 0 && mp > 0 && f > 0)) return null;
+    const inR = (id, x) => x >= SPEC[id][0] && x <= SPEC[id][1];
+    if (!p && !(inR("mp", mp) && inR("feq", feq) && inR("sw", sw) && inR("sh", sh) && sw / sh >= 0.5 && sw / sh <= 2)) return null;
+    return { f, pitch: sw / Math.sqrt(mp * 1e6 * sw / sh), ms: p && p.ms ? { f: p.ms.fl, pitch: p.ms.sw / p.ms.px } : null };
+  }
+  let tgtSay = "", tgtT = 0;
+  // Writes the card under Mission and returns what Flight check and Recommendations should say about the target
+  function tgtUpdate(miss) {
+    const out = $("gsdt-out"), none = { pill: null, adv: null };
+    const T = parseFloat($("gsdt").value), [lo, hi] = TLIM[state.units];
+    const card = (cls, head, text, btn, chip) => {
+      put(out, "hidden", false); put(out, "className", "tgt" + (cls ? " " + cls : ""));
+      put($("gsdt-h"), "textContent", head); put($("gsdt-t"), "textContent", text);
+      const b = $("gsdt-use");
+      put(b, "hidden", !btn); put(b.dataset, "v", btn ? String(btn.v) : ""); put(b, "textContent", btn ? `Set altitude to ${btn.txt}` : "");
+      sum("sum-gsd", chip[0], chip[1]);
+      const say = `GSD target: ${head}. ${text}`.replace(/\s+/g, " ");
+      if (say !== tgtSay && !restoring) { clearTimeout(tgtT); tgtT = setTimeout(() => srSay(say), 1200); }
+      tgtSay = say;
+    };
+    if (!(isFinite(T) && T >= lo && T <= hi)) {
+      out.hidden = true; $("gsdt-use").hidden = true; $("gsdt-use").dataset.v = ""; sum("sum-gsd", "Optional"); tgtSay = "";
+      return none;
+    }
+    const tn = sig(T), tTxt = `${tNum(T)} ${tUnit()}`, tm = imp() ? T * FT / 12 : T / 100;
+    const g = camGeom();
+    if (!g) {
+      const k = ["preset", "lens", "mp", "feq", "sensor", "specs"].find(x => miss.includes(x));
+      card("", `Target ${tTxt}`, `${k ? NEED[k][0] : "Choose the camera"} to see the height that meets it.`, null, [tTxt]);
+      return none;
+    }
+    // The highest whole height (m or ft) at which every camera on the drone is no coarser than the target
+    const unit = imp() ? FT : 1, cap = imp() ? 400 : 120, minU = imp() ? 3 : 1;
+    const worstAt = h => Math.max(h * g.pitch / g.f, g.ms ? h * g.ms.pitch / g.ms.f : 0);
+    const hRgb = tm * g.f / g.pitch, hMs = g.ms ? tm * g.ms.f / g.ms.pitch : Infinity;
+    const meets = h => sig(gdu(worstAt(h))) <= tn;
+    let su = Math.min(Math.floor(Math.min(hRgb, hMs) / unit + 1e-9), cap);
+    while (su > 0 && !meets(su * unit)) su--;
+    while (su < cap && meets((su + 1) * unit)) su++;
+    const sm = su * unit, hgt = len(sm, 0), capped = su >= cap, F = altFloor();
+    const msNote = g.ms && hMs < hRgb && !capped ? " The multispectral camera sets this height." : "";
+    const floorTxt = F > 0 ? ` ${M().name} needs ${lenUp(F, 0)} or higher.` : "";
+    // How the altitude entered so far compares
+    let cmp = null;
+    if (hasNum("alt")) {
+      const A = imp() ? +$("alt").value * FT : +$("alt").value, w = worstAt(A), r = sig(gdu(w)) / tn;
+      const msW = !!g.ms && A * g.ms.pitch / g.ms.f > A * g.pitch / g.f;
+      cmp = { met: r <= 1, lvl: r <= 1 ? "good" : r <= 1.1 ? "warn" : "bad", A };
+      cmp.head = `${msW ? "Multispectral GSD" : "GSD"} ${gdTxt(w)}: ${cmp.met ? "meets" : "coarser than"} the ${tTxt} target`;
+    }
+    let cls = "", head, text, btn = null, chip;
+    if (su < minU) {
+      cls = "bad"; head = "Too fine for this camera";
+      text = `${tTxt} would mean flying under ${len(minU * unit, 0)}. Choose a coarser target.`;
+      chip = [`${tTxt}: too fine`, "bad"];
+    } else if (F > 0 && sm < upM(F, 0) - 1e-9) {
+      cls = "bad"; head = `Finer than ${M().name} allows`;
+      text = `${M().name} flies at ${lenUp(F, 0)} or higher, where this camera gives ${gdTxt(worstAt(upM(F, 0)))} at best. Choose a coarser target or change the mission.`;
+      chip = [`${tTxt}: finer than allowed`, "bad"];
+    } else if (!cmp) {
+      head = capped ? `Any height up to ${hgt} meets it` : `Fly at ${hgt} or lower`;
+      text = (capped ? `At ${hgt} this camera gives ${gdTxt(worstAt(sm))}, no coarser than ${tTxt}.`
+        : `That is the highest height that meets ${tTxt}: more ground per photo and a shorter flight.`) + msNote + floorTxt;
+      if (!capped) btn = { v: su, txt: hgt };
+      chip = [`${tTxt}: up to ${hgt}`];
+    } else {
+      cls = cmp.lvl; head = cmp.head;
+      const near = capped || cmp.A >= 0.9 * sm || !!M().finest;           // Weed mapping flies as low as blur allows, so never nudge it higher
+      if (!cmp.met) { text = `Fly at ${hgt} or lower to meet it.`; btn = { v: su, txt: hgt }; }
+      else if (capped) text = `Any height up to ${hgt} meets it.`;
+      else if (near) text = `The highest height that meets it is ${hgt}.`;
+      else { text = `You could fly up to ${hgt} and still meet it, with fewer photos and a shorter flight.`; btn = { v: su, txt: hgt }; }
+      text += msNote + floorTxt;
+      chip = [`${tTxt}: ${cmp.met ? "meets" : "coarser"}`, cmp.met ? null : cmp.lvl];
+    }
+    card(cls, head, text, btn, chip);
+    return cmp ? { pill: [cmp.lvl, cmp.head, "input"], adv: cmp.met ? null : `${cmp.head}. ${text}` } : none;
   }
   // First time every input is in: pick aperture, shutter and ISO. The pilot's speed is never changed here;
   // if blur needs a slower speed, Flight check says so and recommends it.
@@ -1508,15 +1660,19 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
 
   // A number never wraps away from its unit ("2 s" can't orphan the "s")
   const NB_UNIT = /(\d) (?=(?:m\/s|mph|cm\/px|in\/px|px|mm|ft|ha|ac|MP|min|h|GB|km|s|m)(?![\w\/]))/g, NB_LABEL = /\b(ISO|EV) (?=\d)/g;
+  const nbsp = t => t.replace(NB_UNIT, "$1\u00a0").replace(NB_LABEL, "$1\u00a0");
   function nbspify(root) {
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let n = w.nextNode(); n; n = w.nextNode()) {
       const t = n.nodeValue;
       if (t.length < 3 || !/\d|ISO|EV/.test(t)) continue;
-      const u = t.replace(NB_UNIT, "$1\u00a0").replace(NB_LABEL, "$1\u00a0");
+      const u = nbsp(t);
       if (u !== t) n.nodeValue = u;
     }
   }
+  // Writes a property only when it differs (text compared as it reads after nbspify). A node replaced between touch-down and
+  // touch-up makes iOS drop the tap, so a recalculation that changes nothing must leave the page alone.
+  const put = (el, k, v) => { const w = k === "textContent" ? nbsp(v) : v; if (el[k] !== w) el[k] = w; };
   // The cards stay silent while a slider moves; the verdict is announced once, after the pilot pauses
   let srLast = null, srT = 0;
   function srSay(t) { const el = $("sr-status"); el.textContent = ""; setTimeout(() => { el.textContent = t; }, 60); }
@@ -1540,7 +1696,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
     const fmax = +$("fmax").value, mi = +$("mi").value, N = getAp();
     const ss = getSs(), iso = getIso(), L = lightEv();
     const capM = M().isoCap || 0, mName = M().lower || "mission";
-    const isoQ = capM && iso > capM ? ["bad", "over mission limit"] : iso <= Math.max(200, isoList[0]) ? ["good", "optimal"] : iso < 800 ? ["good", "low grain"] : iso <= 1600 ? ["warn", "grainy"] : ["bad", "very grainy"];
+    const isoQ = capM && iso > capM ? ["bad", "over mission limit"] : iso <= Math.max(200, isoList[0]) ? ["good", "optimal"] : iso < 800 ? ["good", "low grain"] : capM ? ["good", "within mission limit"] : iso <= 1600 ? ["warn", "grainy"] : ["bad", "very grainy"];
     $("isov").innerHTML = `${iso.toLocaleString()}<span class="isoq ${isoQ[0]}">${isoQ[1]}</span>`;
     $("apv").textContent = `f/${N}`;
     $("ssv").textContent = `1/${ss.toLocaleString()} s`;
@@ -1558,6 +1714,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
     if (!okIn) state.needRec = false;
     wasReady = okIn;
     readyUI(miss);
+    const tgt = tgtUpdate(miss);                    // GSD target card (works before altitude, speed and light are entered)
     const specBad = specIssues();
     specMsgs(specBad); camAssume(specBad.filter(i => !i.own));
     sessSave(okIn && !state.needRec);
@@ -1591,6 +1748,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
 
     const t = 1 / ss;
     const blurPx = v * t / gsd;
+    const blOk = x => x <= bl + 1e-9;                     // typing back the limit shown must count as inside it
     const photoSpacing = alongS * (1 - fo);
     const lineSpacing = acrossS * (1 - so);
     const interval = photoSpacing / v;
@@ -1604,7 +1762,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
     const gapTxt = `${ms && ms.mi >= mi ? "the multispectral camera’s " : "the camera’s "}${miE} s minimum gap between photos`;
     const spdWhy = limitBy === "interval" ? gapTxt : limitBy === "msblur" ? "multispectral blur" : "the blur limit";
     const rate = lineSpacing * v;
-    const photosPerHa = 10000 / (photoSpacing * lineSpacing);
+    const photosPerHa = 1.1 * 10000 / (photoSpacing * lineSpacing);   // with the same 10% spare as the photo count
     const flightS = areaM2 / rate * 1.2;
     const photos = Math.ceil(areaM2 / (photoSpacing * lineSpacing) * 1.1);
     const dataGB = photos * mp * 0.6 / 1000;
@@ -1612,22 +1770,22 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
 
     // ---- Motion-blur safeguard
     const [gNow, gNowU] = gsdS(gsd);
-    const lvl = blurPx <= bl ? "good" : blurPx <= bl * 2 ? "warn" : "bad";
+    const lvl = blOk(blurPx) ? "good" : blurPx <= bl * 2 ? "warn" : "bad";
     const guard = $("guard");
     guard.className = "guard " + lvl;
-    const cause = `${eq} mm at ${len(alt, 0)} gives ${gNow} ${gNowU}. At ${spdS(v)} and ${shutterS(t)} the drone moves ${len(v * t, 3)} during exposure: <b>${fmt(blurPx, 2)} px</b> of blur (limit ${bl} px).`;
+    const cause = `${eq} mm at ${altLen(alt)} gives ${gNow} ${gNowU}. At ${spdS(v)} and ${shutterS(t)} the drone moves ${len(v * t, 3)} during exposure: <b>${fmt(blurPx, 2)} px</b> of blur (limit ${bl} px).`;
     if (lvl === "good") {
       guard.innerHTML = `<div class="gh">Motion blur safe <span>${fmt(blurPx, 2)} / ${bl} px</span></div>
         <p class="cause">${cause}</p>
-        <p>Blur is fine at this speed. Blur alone allows up to <b>${spdMax(maxSpdBlur)}</b> at this altitude, or heights down to <b>${len(minAltBlur, 0)}</b> AGL at this speed.</p>${maxSpd < maxSpdBlur - 1e-9 ? `
+        <p>Blur is fine at this speed. Blur alone allows up to <b>${spdMax(maxSpdBlur)}</b> at this altitude, or heights down to <b>${lenUp(minAltBlur, 0)}</b> AGL at this speed.</p>${maxSpd < maxSpdBlur - 1e-9 ? `
         <p>Fly at <b>${spdMax(maxSpd)}</b> or less overall: ${spdWhy}.</p>` : ""}`;
     } else {
       const fixes = [
         `Slow to <b>${spdMax(maxSpdBlur)}</b> or less`,
-        1 / slowestShutter <= shutterCap(N)
-          ? `Use a shutter of <b>${shutterS(slowestShutter)}</b> or faster`
+        shutterDen(slowestShutter) <= shutterCap(N)
+          ? `Use a shutter of <b>${shutterUp(slowestShutter)}</b> or faster`
           : null,
-        `Climb to <b>${len(minAltBlur, 0)}</b> AGL or higher${minAltBlur > 121.92 ? " (above the 120 m / 400 ft limit)" : ""}`,
+        `Climb to <b>${lenUp(minAltBlur, 0)}</b> AGL or higher${upM(minAltBlur, 0) > altCap() + 1e-6 ? " (above the 120 m / 400 ft limit)" : ""}`,
       ].filter(Boolean);
       // A wider lens cuts blur but coarsens the GSD: only lenses this mission allows, and never for finest-GSD work
       if (p && p.lenses && !M().finest) {
@@ -1647,24 +1805,25 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
     let finestAlt = Infinity;
     if (M().finest) {
       for (let a = 1; a <= 150; a += 0.5) {
-        if (v * t / (a * pitch / f) > bl || (alongS / alt) * a * (1 - fo) / v < miE) continue;
+        if (!blOk(v * t / (a * pitch / f)) || (alongS / alt) * a * (1 - fo) / v < miE) continue;
         finestAlt = a; break;
       }
     }
     if (altFloor() && alt < altFloor() - 0.01) {
-      $("althint").textContent = `${M().name}: fly ${len(altFloor(), 0)} or higher (${M().why})`;
+      $("althint").textContent = `${M().name}: fly ${lenUp(altFloor(), 0)} or higher (${M().why})`;
       $("althint").className = "fhint bad";
     } else if (M().finest) {
-      const [fg, fgU] = gsdS(finestAlt * pitch / f);
+      const fa = isFinite(finestAlt) ? upM(finestAlt, 1) : finestAlt;
+      const [fg, fgU] = gsdS(fa * pitch / f);
       $("althint").textContent = !isFinite(finestAlt)
         ? "No height up to 150 m works at these settings. Slow down or stop down."
         : alt < finestAlt - 0.01
-        ? `Too low for these settings: ${len(finestAlt, 1)} (${fg} ${fgU}) is the lowest with no blur and a camera that keeps up. Slow down or stop down to fly lower.`
-        : `Finest detail at these settings: ${len(finestAlt, 1)} for ${fg} ${fgU}`;
+        ? `Too low for these settings: ${len(fa, 1)} (${fg} ${fgU}) is the lowest with no blur and a camera that keeps up. Slow down or stop down to fly lower.`
+        : `Finest detail at these settings: ${len(fa, 1)} for ${fg} ${fgU}`;
       $("althint").className = "fhint" + (alt < finestAlt - 0.01 ? " bad" : "");
     } else {
-      $("althint").textContent = `Blur-safe at ${len(minAltBlur, 0)} or higher`;
-      $("althint").className = "fhint" + (alt < minAltBlur ? " bad" : "");
+      $("althint").textContent = `Blur-safe at ${lenUp(minAltBlur, 0)} or higher`;
+      $("althint").className = "fhint" + (alt < minAltBlur - 1e-9 ? " bad" : "");
     }
     $("spdhint").textContent = limitBy === "blur" ? `Fly at ${spdMax(maxSpd)} or less, the blur limit`
       : `Fly at ${spdMax(maxSpd)} or less: ${spdWhy} (blur alone allows ${spdMax(maxSpdBlur)})`;
@@ -1710,7 +1869,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
     $("recnote").textContent = recOff ? "Available when sharpness drops below 70% or exposure is off." : "";
     $("fs-gsd").innerHTML = `${gNow}<small>${gNowU}</small>`;
     $("fs-blur").innerHTML = `${fmt(blurPx, 2)}<small>px</small>`;
-    $("fs-blur").className = blurPx <= bl ? "" : blurPx <= bl * 2 ? "warn" : "bad";
+    $("fs-blur").className = blOk(blurPx) ? "" : blurPx <= bl * 2 ? "warn" : "bad";
     $("fs-l").textContent = st.label;
     $("fs-l").style.background = `var(--${st.key})`; $("fs-l").style.color = `var(--${st.key}-fg)`;
     const weakSide = sh0.lensScore <= sh0.motionScore ? "lens" : "motion";
@@ -1737,27 +1896,28 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
     const far = H > s ? s * (H - fl) / (H - s) / 1000 : Infinity;
     const row = (k, v2, note) => `<tr><td>${k}</td><td>${v2}${note ? `<span class="note">${note}</span>` : ""}</td></tr>`;
     $("dof").innerHTML = [
-      row("Focus distance", len(alt, 0), "focused on the ground"),
+      row("Focus distance", altLen(alt), "focused on the ground"),
       row("Sharp from", `${len(near, 1)} to ${len(far, 1)}`),
       row("Hyperfocal distance", len(H / 1000, 1), alt >= H / 1000 ? "beyond it: everything to infinity is sharp" : "flying below it"),
     ].join("");
 
     // ---- Status pills
     const checks = [];
-    checks.push(blurPx <= bl ? ["good", `Blur ${fmt(blurPx, 2)} px: within limit`]
+    checks.push(blOk(blurPx) ? ["good", `Blur ${fmt(blurPx, 2)} px: within limit`]
       : blurPx <= bl * 2 ? ["warn", `Blur ${fmt(blurPx, 2)} px: over the ${bl} px limit`]
       : ["bad", `Blur ${fmt(blurPx, 2)} px: well over the ${bl} px limit`]);
     checks.push([st.key === "s5" || st.key === "s4" ? "good" : st.key === "s3" ? "warn" : "bad", `Sharpness ${st.label.toLowerCase()} (${sh0.score}%)`, st.key === "s3" ? "soft" : ""]);
     checks.push([expLvl, expMsg]);
     if (capM) { if (iso > capM) checks.push(["bad", `ISO ${iso.toLocaleString()}: over the ${capM.toLocaleString()} limit`]); }
     else if (iso >= 800) checks.push([iso > 1600 ? "bad" : "warn", `ISO ${iso.toLocaleString()}: visible grain`]);
-    if (ms) checks.push(msBlur <= bl ? ["good", `Multispectral blur ${fmt(msBlur, 2)} px: within limit`]
+    if (ms) checks.push(blOk(msBlur) ? ["good", `Multispectral blur ${fmt(msBlur, 2)} px: within limit`]
       : ["bad", `Multispectral blur ${fmt(msBlur, 2)} px: over the ${bl} px limit`]);
     checks.push(interval >= miE ? ["good", `Trigger every ${fmt(interval, 2)} s: ${ms ? "both cameras keep" : "camera keeps"} up`]
       : ["bad", `Needs ${fmt(interval, 2)} s interval: ${ms ? "multispectral" : "camera"} min is ${miE} s`]);
     const floor = altFloor();
-    if (floor && alt < floor - 0.01) checks.push(["warn", `Below the ${len(floor, 0)} ${mName} minimum`]);
-    if (alt > 121.92) checks.push(["warn", `Altitude above 120 m / 400 ft AGL`]);
+    if (floor && alt < floor - 0.01) checks.push(["warn", `Below the ${lenUp(floor, 0)} ${mName} minimum`]);
+    if (alt > altCap() + 1e-6) checks.push(["warn", `Altitude above 120 m / 400 ft AGL`]);
+    if (tgt.pill) checks.push(tgt.pill);              // GSD against the target (Recommend can't fix this: the height is the pilot's)
     // Legal but implausible entries: a caution to look again, never a block (Recommend can't fix these)
     if (v < 1) checks.push(["warn", `Speed ${spdS(v)}: unusually slow, check it`, "input"]);
     if (fo < 0.6) checks.push(["warn", `Front overlap ${Math.round(fo * 100)}%: too low to stitch reliably`, "input"]);
@@ -1784,14 +1944,14 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
     const fixable = checks.some(c => c[0] !== "good" && c[2] !== "soft" && c[2] !== "input" && !/minimum|120 m|Electronic shutter|re-measure/.test(c[1]));
     // Not Go and a setting can help: Flight check shows the recommended settings (worked out after this render)
     const wantPreview = vlv !== "good" && fixable && !previewing && !inRec;
-    state.speedIssue = blurPx > bl || (ms && msBlur > bl) || interval < miE;   // only then may Recommended change the speed
+    state.speedIssue = !blOk(blurPx) || (ms && !blOk(msBlur)) || interval < miE;   // only then may Recommended change the speed
     if (vlv === "good" || !fixable) $("vrec").hidden = true;
     $("fs-go").className = "fs-go " + vlv; $("fs-go").textContent = vWord;
     sum("sum-check", `${vWord}: ${vlv === "good" ? "inside every limit" : vlv === "warn" ? `${nWarn} to check` : `${nBad} to fix`}`, vlv);
     sum("sum-sharp", `${st.label} (${sh0.score}%)`);
     sum("sum-pilot", `f/${N}, 1/${ss.toLocaleString()} s, ISO ${iso.toLocaleString()}, ${spdS(v)}`);
     sum("sum-mission", M().name);
-    sum("sum-cam", `${p ? (p.short || p.name.replace(/^DJI (Zenmuse )?/, "")) : "Custom"}${p && p.lenses ? ` ${+$("lens").value} mm` : ""}, ${gNow} ${gNowU} at ${len(alt, 0)}`);
+    sum("sum-cam", `${p ? (p.short || p.name.replace(/^DJI (Zenmuse )?/, "")) : "Custom"}${p && p.lenses ? ` ${+$("lens").value} mm` : ""}, ${gNow} ${gNowU} at ${altLen(alt)}`);
 
     // ---- Headline numbers
     $("big").innerHTML = [
@@ -1807,7 +1967,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
     if (expLvl !== "good") warnings.push("exposure");
     if (interval < miE) warnings.push("trigger interval");
     if (capM && iso > capM) warnings.push("ISO");
-    if (ms && msBlur > bl) warnings.push("multispectral blur");
+    if (ms && !blOk(msBlur)) warnings.push("multispectral blur");
     if (!["s5", "s4", "s3"].includes(st.key)) warnings.push("sharpness");     // same line as Flight check: "fair" is flyable
     $("pilotwarn").hidden = !warnings.length;
     $("pilotwarn").textContent = warnings.length ? `Fix ${warnings.length > 1 ? `${warnings.slice(0, -1).join(", ")} and ${warnings[warnings.length - 1]}` : warnings[0]} before entering these settings. See Recommended settings in Flight check.` : "";
@@ -1817,7 +1977,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
       ["Mission type", "Mapping (2D, ortho)", "", "adv"],
       ["Payload", p ? `${p.payload}${lensObj ? `, ${lensObj.mm} mm lens` : ""}` : "Custom camera", "", p && p.lenses ? "both" : "adv"],
       ["Altitude mode", "Terrain follow", "", "both"],
-      ["Route altitude", len(alt, 0), `Pilot 2 should show GSD ≈ ${gNow} ${gNowU}`, "both"],
+      ["Route altitude", altLen(alt), `Pilot 2 should show GSD ≈ ${gNow} ${gNowU}`, "both"],
       ["Route speed", spdS(v), "", "both"],
       ["Overlap (front / side)", `${Math.round(fo * 100)}% / ${Math.round(so * 100)}%`, "", "quick"],
       ["Side overlap", `${Math.round(so * 100)}%`, "", "adv"],
@@ -1872,12 +2032,12 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
       row("Actual focal length", `${fmt(f, 1)} mm`, `${eq} mm equivalent`),
     ].join("");
     $("lim").innerHTML = [
-      row("Slowest shutter for blur limit", shutterS(slowestShutter)),
+      row("Slowest shutter for blur limit", shutterUp(slowestShutter)),
       row("Max speed by blur", spdMax(maxSpdBlur)),
       row("Max speed by capture interval", spdMax(maxSpdInterval)),
       row("Coverage rate", imp() ? `${fmt(rate * 3600 / 10000 * HA_AC, 0)} ac/h` : `${fmt(rate * 3600 / 10000, 0)} ha/h`, "straight lines, no turns"),
       row("Area flight time", timeS(flightS), `${areaS(areaM2, 0)} incl. 20% turns`),
-      row("Photos / data", `${photos.toLocaleString()} / ${fmt(dataGB, 1)} GB`, `${fmt(photosPerHa * (imp() ? 1 / HA_AC : 1), 1)} per ${imp() ? "acre" : "ha"}`),
+      row("Photos / data", `${photos.toLocaleString()} / ${fmt(dataGB, 1)} GB`, `${fmt(photosPerHa * (imp() ? 1 / HA_AC : 1), 1)} per ${imp() ? "acre" : "ha"}, 10% spare included`),
     ].join("");
     $("assume").innerHTML = `Using ${Math.round(fo * 100)}/${Math.round(so * 100)}% overlap and a ${bl} px blur limit. <button type="button" data-go="advanced">Change in Advanced</button>`;
 
@@ -1891,13 +2051,13 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
       const shotsPerLine = Math.ceil(site.l / photoSpacing) + 1;
       const shots = lines * shotsPerLine;
       const dist = lines * site.l + (lines - 1) * lineSpacing;
-      const secs = dist / v + (lines - 1) * TURN_S;
+      const secs = dist / v + (lines - 1) * TURN_S, sr = Math.round(secs);
       $("site-rows").innerHTML = [
         row("Site size", `${len(site.l, 0)} × ${len(site.w, 0)}`, site.note),
         row("Flight lines", `${lines}`, `${len(lineSpacing, 1)} apart, flown along the long side`),
         row("Photos", shots.toLocaleString(), `${shotsPerLine} per line`),
         row("Trigger interval", `${fmt(interval, 1)} s`, `every ${len(photoSpacing, 1)}${interval < miE ? `, faster than the camera’s ${miE} s minimum` : ""}`),
-        row("Flight time", secs < 60 ? `${Math.round(secs)} s` : secs < 600 ? `${Math.floor(secs / 60)} min ${Math.round(secs % 60)} s` : timeS(secs), "photo lines and turns; excludes takeoff, transit and landing"),
+        row("Flight time", sr < 60 ? `${sr} s` : sr < 600 ? `${Math.floor(sr / 60)} min ${sr % 60} s` : timeS(secs), "photo lines and turns; excludes takeoff, transit and landing"),
         row("Distance flown", len(dist, 0)),
       ].join("");
     }
@@ -1913,7 +2073,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
         row("GSD", `${mg} ${mgU}`, `RGB ${gNow} ${gNowU}`),
         row("Footprint", `${len(msAcross, 0)} × ${len(msAlong, 0)}`, "across × along track; sets photo and line spacing"),
         row("Shutter (estimated)", shutterS(msT), msGain > 1.05 ? `gain about ${fmt(msGain, 1)}× in this light` : "base gain at f/2.0"),
-        row("Motion blur", `${fmt(msBlur, 2)} px`, msBlur <= bl ? "within limit" : `over the ${bl} px limit`),
+        row("Motion blur", `${fmt(msBlur, 2)} px`, blOk(msBlur) ? "within limit" : `over the ${bl} px limit`),
         row("Capture interval", `${fmt(interval, 1)} s`, interval >= ms.mi ? `minimum ${ms.mi} s` : `faster than the ${ms.mi} s minimum`),
         row("Bands", ms.bands),
       ].join("");
@@ -1922,6 +2082,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
 
     // ---- Recommendations
     const adv = [];
+    if (altFloor() && alt < altFloor() - 0.01) adv.push(`${M().name} flights should be ${lenUp(altFloor(), 0)} AGL or higher (${M().why}).${M().cricket ? " For a low scan of a turf cricket pitch, tick Turf cricket pitch." : ""}`);
     if (interval < miE) adv.push(`At ${Math.round(fo * 100)}% front overlap the ${ms ? "multispectral camera (every " + miE + " s)" : "camera"} can’t fire fast enough. Slow to ${spdMax(maxSpdInterval)}, climb, or lower front overlap.`);
     if (expLvl !== "good") adv.push(`${expMsg}. ${expFix}`);
     if (rolling) adv.push(`${p ? "The " + p.name : "This camera"} has no mechanical shutter. Its rolling shutter skews images as the drone moves, which reduces mapping accuracy. Fly slower than usual, and turn on rolling-shutter correction in your processing software (for example Pix4D, Agisoft Metashape or DJI Terra).`);
@@ -1931,15 +2092,21 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
     if (N < 5.6 - 0.05 && apList.includes(5.6) && isoFor(5.6, ss, L) <= 400 * 1.12 && sharpness(5.6, cam).total < sh0.total)
       adv.push(`Stop down to f/5.6 for sharper edges; at ${shutterS(t)} it still exposes correctly in ${lightName} at ISO ${isoCeil(Math.max(isoList[0], isoFor(5.6, ss, L))).toLocaleString()}.`);
     if (fo < 0.7 || so < 0.6) adv.push(`Overlap is on the low side for an orthomosaic. 75 to 80% front and 65 to 70% side is a common starting point; go higher over crops, vegetation or uniform surfaces.`);
-    if (alt > 121.92) adv.push(`Above 120 m / 400 ft AGL needs a waiver or authorisation in most jurisdictions.`);
-    if (!adv.length && blurPx <= bl) adv.push(`Settings are inside all limits. You have ${fmt((1 - v / maxSpd) * 100, 0)}% speed headroom before the first limit.`);
-    if (!adv.length) adv.push(`Fix the motion blur shown at the top before flying.`);
-    if (adv.length === 1 && adv[0].startsWith("Settings are inside")) adv[0] = adv[0].replace("all limits", "all limits and exposure is correct");
-    if (altFloor() && alt < altFloor() - 0.01) adv.unshift(`${M().name} flights should be ${len(altFloor(), 0)} AGL or higher (${M().why}).${M().cricket ? " For a low scan of a turf cricket pitch, tick Turf cricket pitch." : ""}`);
+    if (alt > altCap() + 1e-6) adv.push(`Above 120 m / 400 ft AGL needs a waiver or authorisation in most jurisdictions.`);
+    if (tgt.adv) adv.push(tgt.adv);
+    if (ms && !blOk(msBlur)) adv.push(`Multispectral blur is ${fmt(msBlur, 2)} px, over the ${bl} px limit. Slow to ${spdMax(maxSpdMs)} or less, or climb.`);
+    if (v < 1) adv.push(`${spdS(v)} is unusually slow and the flight will take much longer. Check the speed is what you meant.`);
+    if (measuredEv !== null && lightAt && Date.now() - lightAt >= LIGHT_STALE_MIN * 60000)
+      adv.push(`The light was measured ${Math.floor((Date.now() - lightAt) / 60000)} min ago. Light changes through the day, so measure it again before flying.`);
+    // The all-clear is only for a Go verdict: every other state names what to look at
+    if (!adv.length) adv.push(vlv === "good"
+      ? `Settings are inside all limits and exposure is correct. You have ${fmt((1 - v / maxSpd) * 100, 0)}% speed headroom before the first limit.`
+      : !blOk(blurPx) ? `Fix the motion blur shown at the top before flying.`
+      : `Work through the items under Flight check before flying.`);
     if (M().finest && isFinite(finestAlt) && alt >= finestAlt - 0.01) {
-      const [fg, fgU] = gsdS(finestAlt * pitch / f);
+      const fa = upM(finestAlt, 1), [fg, fgU] = gsdS(fa * pitch / f);
       adv.push(alt > finestAlt * 1.15
-        ? `For finer weed detail you can fly as low as <b>${len(finestAlt, 1)}</b> (${fg} ${fgU}) at ${spdS(v)}, ${shutterS(t)} and f/${N} with blur and capture interval both OK. Check for obstacles first.`
+        ? `For finer weed detail you can fly as low as <b>${len(fa, 1)}</b> (${fg} ${fgU}) at ${spdS(v)}, ${shutterS(t)} and f/${N} with blur and capture interval both OK. Check for obstacles first.`
         : `You’re at about the finest detail ${spdS(v)} and ${shutterS(t)} allow. Fly slower or use a faster shutter to go lower.`);
     }
     if (ms && msGain > 1.05) adv.push(`Low light for the multispectral cameras: they need about ${fmt(msGain, 1)}× gain at 1/30 s, which adds noise to NDVI. Fly in brighter light if you can.`);
@@ -1958,9 +2125,9 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
   const PREF_APERTURE = 5.6, PREF_ISO = 400;
   // Reference site sizes (metres): broad averages, not standards for any particular venue
   const SITES = {
-    soccer: { l: 105, w: 68,  note: "FIFA-recommended pitch, 105 × 68 m" },
-    oval:   { l: 177, w: 95,  note: "400 m running track and infield, about 177 × 95 m" },
-    golf:   { l: 370, w: 60,  note: "average par 4: about 370 m tee to green, 60 m-wide corridor" },
+    soccer: { l: 105, w: 68,  note: "FIFA-recommended pitch" },
+    oval:   { l: 177, w: 95,  note: "400 m running track and infield" },
+    golf:   { l: 370, w: 60,  note: "average par 4, tee to green, in a narrow corridor" },
   };
   const TURN_S = 6;   // rough seconds per line turn for a mapping drone
   const prefApOf = () => Math.min(PREF_APERTURE, apList[apList.length - 1]);
@@ -2056,7 +2223,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
     const why = [];
     if (relaxed && (ap < prefApOf() - 0.05 || iso > PREF_ISO)) why.push(`Not enough light for f/${prefApOf()} at ISO ${PREF_ISO} or below, so ${[ap < prefApOf() - 0.05 ? "the aperture was opened" : "", iso > PREF_ISO ? "ISO was raised" : ""].filter(Boolean).join(" and ")}.`);
     if (slowed && recKeep && last.v / ss / last.gsd > bl + 1e-9) why.push(`To keep blur inside the limit at this height, fly at <b>${spdS(v)}</b> or slower.`);
-    if (tooLow) why.push(`Even at the slowest speed, motion blur stays over the limit at this height. Fly at <b>${len(Math.ceil(altOk), 0)}</b> or higher.`);
+    if (tooLow) why.push(`Even at the slowest speed, motion blur stays over the limit at this height. Fly at <b>${lenUp(altOk, 0)}</b> or higher.`);
     // The speed change comes with its reason, so 8.0 next to a 10.0 blur limit is never a mystery
     if (slowed && !recKeep && !tooLow) {
       const vInt = last.maxSpdInterval, vBl = bl * last.gsd * ss;
@@ -2096,6 +2263,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
     so: "<b>Side overlap</b> is how much neighbouring flight lines overlap. <b>Higher</b> overlap means lines closer together, so more lines and a longer flight. 65 to 70% is typical for orthomosaics; raise it over trees, water or low-texture ground.",
     bl: "<b>Blur limit</b> is the most motion blur you’ll accept, in pixels. The safety checks and Recommend use it. <b>0.5 px</b> is strict and gives crisp detail; <b>1 px</b> is acceptable for general mapping; above that, fine detail smears.",
     area: "<b>Survey area</b> is the size of the site in hectares (1 ha = 100 × 100 m). It’s used to estimate the number of photos, flight lines and flight time.",
+    gsdt: "<b>Target GSD</b> is the coarsest ground detail the job can accept, in centimetres per pixel (inches per pixel in imperial). <b>Lower</b> is finer detail. Once the drone is chosen, this works out the <b>highest height</b> that still meets it, because flying higher means fewer photos and a shorter flight. Leave it empty if the job has no GSD requirement.",
     site: "Pick a <b>typical site</b> to see rough line counts, photo counts and flight time for a soccer pitch, athletics oval or par 4 golf hole at your current settings. Averages only; real sites vary.",
     preset: "Choose your <b>drone or payload</b>. Presets fill in the sensor, lens, aperture range, fastest shutter, ISO range and photo interval. Choose <b>Custom camera</b> to enter your own, or pick a <b>saved profile</b>.",
     sensor: "The physical <b>width and height of the camera sensor</b> in millimetres, from the spec sheet. With the megapixels it sets the pixel size, which drives GSD, diffraction and how much light each pixel collects.",
@@ -2145,7 +2313,8 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
     b.setAttribute("aria-expanded", "true"); b.setAttribute("aria-controls", tip.id);
     state.tip = key;
   });
-  d0.addEventListener("keydown", e => { if (e.key === "Escape" && state.tip) closeTip(); });
+  // Escape closes an open tip and nothing else: the popover, drawer or confirmation under it stays until the next press
+  d0.addEventListener("keydown", e => { if (e.key === "Escape" && state.tip) { e.preventDefault(); closeTip(); } });
 
   // ---- Wire up
   // A custom camera starts with no sensor chosen (the pilot picks it) and the limits shown on its assumptions line
@@ -2155,7 +2324,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
     $("stype").value = "mechanical";
   }
   resetCamSpecs();
-  setFlightRanges();
+  setFlightRanges(); setTgtRange();
   ["fo", "so", "bl", "area"].forEach(k => $(k).value = defaults[k]);
   $("light").value = LIGHT_ORDER.findIndex(l => l.id === defaults.light);
   $("orient").value = defaults.orient;
@@ -2190,8 +2359,30 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
       $(id).value = nv;
       flightNote(id, !isFinite(v) ? `Back to ${flightVal(id, nv)}, the last value.`
         : nv !== v ? `Set to ${flightVal(id, nv)}, the ${v < lo ? "lowest" : "highest"} allowed.` : "");
-      calc();
+      // Typing already recalculated. Doing it again as the box loses focus rewrites the page just as the pilot taps a button
+      // (which is what moved the focus), and iOS drops that tap. So only a value that was moved needs it.
+      if (nv !== v) calc();
     });
+  });
+  // GSD target: typing outside the limits is flagged as it happens; on leaving the box the value snaps inside them and a note says so
+  $("gsdt").addEventListener("input", () => { $("gsdt").setAttribute("aria-invalid", tgtOut()); tgtNote(""); tgtSync(); calc(); });
+  $("gsdt").addEventListener("change", () => {
+    const el = $("gsdt"), [lo, hi] = TLIM[state.units], v = parseFloat(el.value);
+    el.setAttribute("aria-invalid", "false");
+    if (!isFinite(v)) { el.value = ""; tgtNote(""); tgtSync(); calc(); return; }       // optional: left empty is fine
+    const nv = Math.min(hi, Math.max(lo, v));
+    el.value = nv; tgtSync();
+    tgtNote(nv !== v ? `Set to ${tNum(nv)}\u00a0${tUnit()}, the ${v < lo ? "finest" : "coarsest"} allowed.` : "");
+    if (nv !== v) calc();                                  // as with the flight boxes: typing already recalculated, and a tap on "Set altitude" is what moves the focus here
+  });
+  // The one way the target touches the altitude: the pilot taps it (the same event as the − and + buttons, so everything follows)
+  $("gsdt-use").addEventListener("click", () => {
+    const v = $("gsdt-use").dataset.v;
+    if (!v) return;
+    $("alt").value = v;
+    $("alt").dispatchEvent(new CustomEvent("input", { bubbles: true, detail: "step" }));
+    flightNote("alt", `Set to ${flightVal("alt", v)} from your GSD target.`);
+    $("gsdt-h").focus({ preventScroll: true });             // the button has just gone: keep focus beside it, without opening the keyboard
   });
   $("rec").addEventListener("click", recommend);
   $("vfix").addEventListener("click", () => {
@@ -2260,6 +2451,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
   }
   // Any manual change makes the last recommendation stale (Recommend sets values without firing events)
   ["input", "change"].forEach(ev => $("wrap").addEventListener(ev, e => {
+    if (e.target.id === "gsdt") return;                  // the GSD target changes no camera setting, so the last recommendation stands
     $("rectext").textContent = "";
     if (e.isTrusted || e.detail === "step") {
       $("vnote").textContent = ""; $("lm-chg").hidden = true;
@@ -2348,7 +2540,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
     let ev = NaN, how = "";
     if (x && x.t > 0 && x.N > 0 && x.iso > 0) {
       ev = Math.log2(x.N * x.N / x.t) - Math.log2(x.iso / 100);
-      how = `${x.model ? x.model + " used " : "Camera used "}f/${fmt(x.N, 1)}, ${x.t >= 1 ? fmt(x.t, 1) + " s" : "1/" + Math.round(1 / x.t) + " s"}, ISO ${Math.round(x.iso)}`;
+      how = `${x.model ? x.model + " used " : "Camera used "}f/${fmt(x.N, 1)}, ${shutterS(x.t)}, ISO ${Math.round(x.iso)}`;
     } else if (x && isFinite(x.bv)) {
       ev = x.bv + 5;
       how = "From the photo’s brightness value";
@@ -2421,7 +2613,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
   window.dronelandApplyReading = (N, t, iso, offset, src, tilt) => {
     if (!(N > 0 && t > 0 && iso > 0)) return;
     applyEv(Math.log2(N * N / t) - Math.log2(iso / 100) + (offset || 0),
-      `${src || "Camera"} live reading f/${fmt(N, 1)}, ${t >= 1 ? fmt(t, 1) + " s" : "1/" + Math.round(1 / t) + " s"}, ISO ${Math.round(iso)}`
+      `${src || "Camera"} live reading f/${fmt(N, 1)}, ${shutterS(t)}, ISO ${Math.round(iso)}`
       + (typeof tilt === "number" && isFinite(tilt) ? `, aimed ${Math.round(tilt)}° down` : ""));
   };
 
@@ -2435,7 +2627,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
   const TILT_MIN = 45, TILT_AUTO = 80, HOLD_MS = 1000;
   const LIVE = HOSTED && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && (IOS || typeof ImageCapture === "function");
   if (LIVE) $("wrap").classList.add("live");
-  const shutS = t => t >= 1 ? fmt(t, 1) + " s" : "1/" + Math.round(1 / t) + " s";
+  const shutS = shutterS;
   const iosVer = (navigator.userAgent.match(/OS (\d+)[_.](\d+)/) || []).slice(1).join(".");
   const camName = IOS ? "iPhone camera" : "Phone camera";
   // Degrees the back camera points below the horizon. It looks along the device's −z axis, whose
@@ -2443,13 +2635,16 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
   const downAngle = e => e.beta == null || e.gamma == null ? NaN
     : Math.asin(Math.max(-1, Math.min(1, Math.cos(e.beta * Math.PI / 180) * Math.cos(e.gamma * Math.PI / 180)))) * 180 / Math.PI;
   let lv = null;
+  const lvBehind = () => [$("wrap"), $("fs")];
   function lvClose() {
     if (!lv) return;
     const me = lv; lv = null;
     clearInterval(me.timer); clearTimeout(me.noOriTimer);
     window.removeEventListener("deviceorientation", me.onOri);
+    document.removeEventListener("keydown", me.onKey, true);
     if (me.stream) me.stream.getTracks().forEach(t => t.stop());
     me.el.remove(); document.body.style.overflow = "";
+    if ($("gsd-drawer").hidden) lvBehind().forEach(x => x.removeAttribute("inert"));
     if (me.opener && me.opener.focus) me.opener.focus();
   }
   function lvRead(track) {
@@ -2474,6 +2669,8 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
     return { fail: "no-exif", tags: x ? x.tags : 0 };
   }
   async function lvOpen(motionP) {
+    if (lv) return;                                       // one meter at a time: a second tap can't stack a second dialog and camera
+    closeTip();
     const el = document.createElement("div");
     el.className = "lv"; el.dataset.tilt = "wait";
     el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Camera light meter");
@@ -2485,6 +2682,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
       + '<div class="lv-btns"><button type="button" class="lv-cancel">Cancel</button><button type="button" class="lv-use" disabled>Measure light</button></div>'
       + '<div class="lv-note">Reads the camera\'s exposure settings. No photo is saved or uploaded.</div></div>';
     document.body.appendChild(el); document.body.style.overflow = "hidden";
+    lvBehind().forEach(x => x.setAttribute("inert", ""));      // the page behind can't take focus or be read while the meter is open
     const me = lv = { el, timer: 0, stream: null, last: null, track: null, ang: null, gotOri: false, noSensor: "",
       busy: false, auto: true, holdSince: 0, opener: document.activeElement };
     const q = c => el.querySelector(c), btn = q(".lv-use");
@@ -2546,7 +2744,15 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
       }
     }
     q(".lv-cancel").onclick = lvClose;
-    el.addEventListener("keydown", e => { if (e.key === "Escape") lvClose(); });
+    // Escape closes the meter and Tab stays inside it. Listening on the document keeps both true even when focus has dropped to the page
+    me.onKey = e => {
+      if (e.key === "Escape") { e.preventDefault(); lvClose(); return; }
+      if (e.key !== "Tab") return;
+      const f = [...el.querySelectorAll("button")].filter(x => !x.disabled && !x.hidden), i = f.indexOf(document.activeElement);
+      if (!f.length) return;
+      if (e.shiftKey ? i <= 0 : i === -1 || i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+    };
+    document.addEventListener("keydown", me.onKey, true);
     btn.onclick = () => { me.auto = false; measure(); };
     q(".lv-cancel").focus();
     try {
@@ -2603,7 +2809,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
   // ---- Session: an active mission's inputs stay on this phone (browser storage, never sent anywhere) and clear
   // after 2 hours without use. Opening the app or having it on screen counts as use.
   const SESS_KEY = "dl-session-v1", SESS_H = 2;
-  const SESS_IDS = ["lens", "mp", "feq", "alt", "spd", "fo", "so", "bl", "area", "orient", "isocap", "light", "sw", "sh", "fmax", "fmin", "smax", "isomax", "isomin", "stype", "mi"];
+  const SESS_IDS = ["lens", "mp", "feq", "alt", "spd", "gsdt", "fo", "so", "bl", "area", "orient", "isocap", "light", "sw", "sh", "fmax", "fmin", "smax", "isomax", "isomin", "stype", "mi"];
   const sessRead = () => { try { return JSON.parse(localStorage.getItem(SESS_KEY) || "null"); } catch (e) { return null; } };
   const sessExpired = s => !s || !s.at || Date.now() - s.at > SESS_H * 3600000;
   function sessTouch() { const s = sessRead(); if (s && s.v) try { s.at = Date.now(); localStorage.setItem(SESS_KEY, JSON.stringify(s)); } catch (e) {} }
@@ -2620,7 +2826,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
     const v = { units: state.units, mission: state.mission, cricket: $("cricket").checked, preset: sel.value, picked: !!state.picked, autoCam: state.autoCam };
     SESS_IDS.forEach(id => v[id] = $(id).value);
     if (withCam) { v.ap = getAp(); v.ss = getSs(); v.iso = getIso(); }
-    const has = !!(state.mission || sel.value || $("alt").value !== "" || $("spd").value !== "");
+    const has = !!(state.mission || sel.value || $("alt").value !== "" || $("spd").value !== "" || $("gsdt").value !== "");
     try { if (has) localStorage.setItem(SESS_KEY, JSON.stringify({ at: Date.now(), v })); else localStorage.removeItem(SESS_KEY); } catch (e) {}
     if (has) sessCleared = false;
     sessUI(has);
@@ -2637,7 +2843,8 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
       syncFormat(); fillIsos(); fillApertures(); fillShutters();
     }
     if (v.lens && hasOpt($("lens"), v.lens)) { $("lens").value = v.lens; applyLens(); }
-    ["alt", "spd", "fo", "so", "bl", "area", "orient", "isocap"].forEach(id => { if (v[id] != null) $(id).value = v[id]; });
+    ["alt", "spd", "gsdt", "fo", "so", "bl", "area", "orient", "isocap"].forEach(id => { if (v[id] != null) $(id).value = v[id]; });
+    tgtSync();
     if (v.light != null && v.light !== "" && measuredEv === null) $("light").value = v.light;
     if (v.ap != null) { $("ap-r").value = nearestIdx(apList, v.ap); fillShutters(); }
     if (v.ss != null) $("ss-r").value = nearestIdx(ssList, v.ss);
@@ -2653,10 +2860,10 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
     sessOn = false;
     if (expired && measuredEv !== null) { measuredEv = null; lightAt = null; $("lm-msg").className = "hint"; $("lm-msg").textContent = LM_HELP; }
     $("cricket").checked = false;
-    ["mp", "feq", "alt", "spd"].forEach(id => $(id).value = "");
+    ["mp", "feq", "alt", "spd", "gsdt"].forEach(id => $(id).value = "");
     ["fo", "so", "bl", "area", "isocap"].forEach(id => $(id).value = imp() && id === "area" ? Math.round(defaults[id] * HA_AC) : defaults[id]);
     $("orient").value = defaults.orient;
-    clearFlightNotes();
+    clearFlightNotes(); tgtNote(""); $("gsdt").setAttribute("aria-invalid", "false"); tgtSync();
     state.lastP = null; state.lensFor = null; state.selectLens = null; state.pendingSess = null; state.picked = false; state.needRec = false; state.autoCam = true; clearTimeout(followT);
     resetCamSpecs();
     sel.value = "";
@@ -2681,7 +2888,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
   const setPop = open => { $("set-pop").hidden = !open; $("set-open").setAttribute("aria-expanded", open); };
   $("set-open").onclick = e => { e.stopPropagation(); setPop($("set-pop").hidden); };
   document.addEventListener("click", e => { if (!$("set-pop").hidden && !e.target.closest(".setwrap")) setPop(false); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("set-pop").hidden) { setPop(false); $("set-open").focus(); } });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !e.defaultPrevented && !$("set-pop").hidden) { e.preventDefault(); setPop(false); $("set-open").focus(); } });
   // Return or Done on a number box commits the value and puts the keypad away
   document.addEventListener("keydown", e => {
     const t = e.target;
@@ -2760,7 +2967,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
 
   // ---- Collapsible sections (phones only). Inputs, Flight check and the Pilot 2 card start open; the rest collapsed.
   // Each card remembers being opened or closed on this phone, so a returning pilot sees their own layout.
-  const COL_KEY = "dl-cards-v1", OPEN = ["light-p", "mission-p", "cam-p", "check", "pilot"];
+  const COL_KEY = "dl-cards-v1", OPEN = ["light-p", "mission-p", "gsd-p", "cam-p", "check", "pilot"];
   let colSaved = {};
   try { colSaved = JSON.parse(localStorage.getItem(COL_KEY) || "{}") || {}; } catch (e) {}
   document.querySelectorAll("section.panel > h2").forEach(h => {
@@ -2867,16 +3074,30 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
     ["nl-mm", "nl-fmax", "nl-fmin"].forEach(id => $(id).value = "");
     $("nl-add").disabled = false;
   };
+  // Both remove buttons open the same confirmation. Cancel holds the focus (the safe default), Escape cancels,
+  // and focus goes back to the button that opened it, or to the camera choice when that button is gone
+  let confirmFrom = null;
+  const shown = el => !!el && !el.closest("[hidden]");
+  function profAsk(opener, text, act) {
+    confirmAction = act; confirmFrom = opener;
+    $("prof-confirm-text").textContent = text;
+    $("prof-remove").hidden = false; $("prof-confirm").hidden = false;
+    if (opener === $("lens-del")) $("prof-del").hidden = true;
+    $("prof-del-no").focus();
+  }
+  function profAskDone() {
+    $("prof-confirm").hidden = true; $("prof-del").hidden = false;
+    const back = [confirmFrom, $("lens"), sel].find(shown); confirmFrom = null;
+    if (back) back.focus();
+  }
   $("lens-del").onclick = () => {
     const p = preset(), mm = +$("lens").value;
-    confirmAction = () => writeLenses(p, lensRows(p).filter(l => l.mm !== mm), `Removed the ${mm} mm lens.`);
-    $("prof-confirm-text").textContent = `Remove the ${mm} mm lens from “${p.name}” ${SCOPE}?`;
-    $("prof-remove").hidden = false; $("prof-del").hidden = true; $("prof-confirm").hidden = false; $("prof-del-yes").focus();
+    profAsk($("lens-del"), `Remove the ${mm} mm lens from “${p.name}” ${SCOPE}?`, () => writeLenses(p, lensRows(p).filter(l => l.mm !== mm), `Removed the ${mm} mm lens.`));
   };
   $("prof-name").addEventListener("keydown", e => { if (e.key === "Enter") saveProfile(); });
-  $("prof-del").onclick = () => { const p = preset(); confirmAction = removeProfile; $("prof-confirm-text").textContent = `Remove “${p.name}” ${SCOPE}?`; $("prof-confirm").hidden = false; $("prof-del-yes").focus(); };
-  $("prof-del-no").onclick = () => { $("prof-confirm").hidden = true; $("prof-del").hidden = false; };
-  $("prof-del-yes").onclick = async () => { const act = confirmAction; confirmAction = null; if (act) await act(); $("prof-confirm").hidden = true; $("prof-del").hidden = false; };
+  $("prof-del").onclick = () => { const p = preset(); profAsk($("prof-del"), `Remove “${p.name}” ${SCOPE}?`, removeProfile); };
+  $("prof-del-no").onclick = () => { confirmAction = null; profAskDone(); };
+  $("prof-del-yes").onclick = async () => { const act = confirmAction; confirmAction = null; if (act) await act(); profAskDone(); };
   (async () => {
     const db = HOSTED ? localDb() : window.claude && window.claude.use ? await window.claude.use("db") : null;
     if (!db) { dbState = "off"; profUI(); return; }
@@ -2962,11 +3183,13 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
   const gBehind = () => [$("wrap"), $("fs")];
   function gOpen() {
     gReturn = document.activeElement;
+    closeTip();
     $("gsd-drawer").hidden = $("gsd-scrim").hidden = false;
     gBehind().forEach(el => el.setAttribute("inert", ""));        // the page behind can’t take focus or be read while the drawer is open
     $("gsd-close").focus();
   }
   function gClose() {
+    closeTip();                                                  // a tip opened inside the drawer closes with it
     $("gsd-drawer").hidden = $("gsd-scrim").hidden = true;
     gBehind().forEach(el => el.removeAttribute("inert"));
     if (gReturn) gReturn.focus();
@@ -2990,7 +3213,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
   $("gsd-open").onclick = gOpen;
   $("gsd-close").onclick = gClose;
   $("gsd-scrim").onclick = gClose;
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("gsd-drawer").hidden) gClose(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !e.defaultPrevented && !$("gsd-drawer").hidden) { e.preventDefault(); gClose(); } });
   // Keep the drawer's altitude in the same units as the calculator
   ["u-m", "u-i"].forEach(id => $(id).addEventListener("click", () => {
     const toImp = id === "u-i", v = +$("g-alt").value;
@@ -3021,6 +3244,12 @@ input[type="range"]:focus-visible { outline: 2px solid var(--accent-text); outli
     srSay("Mission cleared. Choose a mission to start again.");
     const first = document.querySelector(".mis-pick button"); if (first) first.focus();
   };
+  // Escape backs out of an inline confirmation, the same as Cancel (while focus is inside it)
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape" || e.defaultPrevented) return;
+    const ask = [["sess-ask", "sess-no"], ["prof-confirm", "prof-del-no"]].find(([box]) => !$(box).hidden && $(box).contains(document.activeElement));
+    if (ask) { e.preventDefault(); $(ask[1]).click(); }
+  });
 
   // Everything above is wired up: show the app. Until now the page showed one "Starting…" line, never buttons that do nothing yet.
   const fontCss = $("font-css"); if (fontCss) fontCss.media = "all";   // in case the sheet’s own onload was blocked
